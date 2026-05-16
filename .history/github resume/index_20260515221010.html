@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub : De A à Z</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06090f;--bg2:#0c1220;--bg3:#111827;--bg4:#1e2d42;
+  --accent:#f05033;--accent2:#c0392b;
+  --blue:#378ADD;--blue2:#0c447c;
+  --green:#34d399;--amber:#fbbf24;--red:#f87171;--purple:#a78bfa;
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#475569;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --code-bg:#0f172a;--r:8px;--r2:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column;user-select:none}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--amber));transition:width .4s ease;z-index:100;box-shadow:0 0 12px var(--accent)}
+#topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0;position:relative;z-index:10}
+#logo{display:flex;align-items:center;gap:10px}
+#logo-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+#logo-text{font-size:14px;font-weight:600;color:var(--text);letter-spacing:.02em}
+#logo-sub{font-size:11px;color:var(--text3);margin-top:1px}
+#counter{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text3)}
+#counter span{color:var(--accent);font-weight:500}
+.notes-btn{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:'Outfit',sans-serif;font-size:12px;cursor:pointer;transition:all .2s}
+.notes-btn:hover{background:var(--bg4);color:var(--text);border-color:var(--accent)}
+.notes-btn.active{background:rgba(240,80,51,.12);border-color:var(--accent);color:var(--accent)}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#slide-wrap{flex:1;overflow:hidden;position:relative}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;padding:28px 48px 20px;opacity:0;pointer-events:none;transition:opacity .35s ease}
+.slide.active{opacity:1;pointer-events:all}
+.slide-title{font-size:30px;font-weight:700;color:var(--text);margin-bottom:4px;line-height:1.2}
+.slide-title .acc{color:var(--accent)}
+.slide-subtitle{font-size:13px;color:var(--text3);margin-bottom:20px;font-weight:400;letter-spacing:.02em}
+.slide-body{display:flex;gap:28px;flex:1;min-height:0}
+.slide-left{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.slide-right{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}
+.slide-full{width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:14px 18px}
+.card-sm{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px}
+.card-accent{border-color:rgba(240,80,51,.35)}
+.card-blue{border-color:rgba(55,138,221,.35)}
+.card-green{border-color:rgba(52,211,153,.35)}
+.card-amber{border-color:rgba(251,191,36,.35)}
+.label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.label-acc{color:var(--accent)}.label-blue{color:var(--blue)}.label-green{color:var(--green)}.label-amber{color:var(--amber)}.label-purple{color:var(--purple)}
+.title-sm{font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px}
+.body-text{font-size:13px;color:var(--text2);line-height:1.7}
+.body-text b{color:var(--text);font-weight:500}
+.hl{color:var(--accent);font-weight:500}.hl-blue{color:var(--blue);font-weight:500}.hl-green{color:var(--green);font-weight:500}.hl-amber{color:var(--amber);font-weight:500}.hl-purple{color:var(--purple);font-weight:500}
+.bullets{display:flex;flex-direction:column;gap:7px}
+.bullet{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--text2);line-height:1.5}
+.bullet::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:6px}
+.bullet b{color:var(--text);font-weight:500}
+.bullet.blue::before{background:var(--blue)}.bullet.green::before{background:var(--green)}.bullet.amber::before{background:var(--amber)}.bullet.purple::before{background:var(--purple)}
+.code-block{background:var(--code-bg);border:1px solid rgba(255,255,255,.06);border-radius:var(--r);padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:2;overflow-x:auto}
+.code-line{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.kw{color:#f05033}.val{color:#a78bfa}.str{color:#34d399}.cm{color:var(--text3);font-size:11px;flex:1;padding-top:1px}
+.ci{font-family:'JetBrains Mono',monospace;font-size:11.5px;background:var(--code-bg);border:1px solid var(--border2);border-radius:4px;padding:1px 6px;color:var(--accent)}
+.dbox{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:10px 16px;border-radius:var(--r);font-size:12.5px;font-weight:600;text-align:center;border:1px solid}
+.db-acc{background:rgba(240,80,51,.1);border-color:rgba(240,80,51,.4);color:var(--accent)}
+.db-blue{background:rgba(55,138,221,.1);border-color:rgba(55,138,221,.4);color:var(--blue)}
+.db-green{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.4);color:var(--green)}
+.db-amber{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.4);color:var(--amber)}
+.db-purple{background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.4);color:var(--purple)}
+.db-gray{background:rgba(148,163,184,.07);border-color:rgba(148,163,184,.2);color:var(--text2)}
+.db-sub{font-size:10px;font-weight:400;opacity:.75;margin-top:2px}
+.arrow{display:flex;align-items:center;color:var(--text3);font-size:18px;padding:0 2px;flex-shrink:0}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.pill-acc{background:rgba(240,80,51,.12);color:var(--accent)}
+.pill-blue{background:rgba(55,138,221,.12);color:var(--blue)}
+.pill-green{background:rgba(52,211,153,.12);color:var(--green)}
+.pill-amber{background:rgba(251,191,36,.12);color:var(--amber)}
+.pill-purple{background:rgba(167,139,250,.12);color:var(--purple)}
+.scroll-area{overflow-y:auto;flex:1;min-height:0;padding-right:4px}
+.scroll-area::-webkit-scrollbar{width:4px}
+.scroll-area::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.cover-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center}
+.cover-icon{width:80px;height:80px;border-radius:20px;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:26px;box-shadow:0 0 40px rgba(240,80,51,.3)}
+.cover-title{font-size:50px;font-weight:800;line-height:1.1;margin-bottom:10px}
+.cover-sub{font-size:15px;color:var(--text2);max-width:540px;line-height:1.65;margin-bottom:28px}
+.cover-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.recap-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;border-left:3px solid}
+#dots{display:flex;align-items:center;justify-content:center;gap:5px;padding:10px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--text3);transition:all .25s;cursor:pointer}
+.dot.active{background:var(--accent);width:20px;border-radius:3px}
+.dot.done{background:var(--text3);opacity:.5}
+#notes-panel{background:var(--bg2);border-top:1px solid var(--border);padding:0 48px;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s ease;flex-shrink:0}
+#notes-panel.open{max-height:190px;padding:14px 48px 18px}
+.notes-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:7px}
+#notes-text{font-size:13px;color:var(--text2);line-height:1.75;overflow-y:auto;max-height:145px}
+#nav{display:flex;align-items:center;justify-content:space-between;padding:9px 24px;border-top:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+.nav-btn{display:flex;align-items:center;gap:6px;padding:7px 18px;border-radius:var(--r);border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+.nav-btn:hover:not(:disabled){background:var(--bg4);color:var(--text);border-color:var(--accent)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+.nav-btn.primary{background:rgba(240,80,51,.15);border-color:var(--accent);color:var(--accent)}
+.nav-btn.primary:hover:not(:disabled){background:rgba(240,80,51,.25)}
+.shortcut{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3)}
+/* Git branch diagram */
+.branch-line{height:3px;border-radius:2px;background:currentColor}
+.commit-dot{width:14px;height:14px;border-radius:50%;border:2px solid;flex-shrink:0}
+/* Conflict markers */
+.conflict-block{font-family:'JetBrains Mono',monospace;font-size:11.5px;border-radius:var(--r);overflow:hidden;border:1px solid var(--border)}
+.conflict-head{background:rgba(52,211,153,.12);padding:4px 12px;border-bottom:1px solid var(--border);color:var(--green)}
+.conflict-sep{background:rgba(148,163,184,.1);padding:4px 12px;color:var(--text3);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.conflict-other{background:rgba(167,139,250,.12);padding:4px 12px;color:var(--purple)}
+.conflict-end{background:rgba(148,163,184,.1);padding:4px 12px;border-top:1px solid var(--border);color:var(--text3)}
+/* Zone diagram */
+.zone{border:1px solid;border-radius:8px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;flex:1}
+.zone-title{font-size:12px;font-weight:600}
+.zone-sub{font-size:10px;opacity:.7}
+.zone-icon{font-size:22px}
+</style>
+</head>
+<body>
+<div id="progress-bar"></div>
+<div id="topbar">
+  <div id="logo">
+    <div id="logo-icon">🐙</div>
+    <div>
+      <div id="logo-text">GitHub : De A à Z</div>
+      <div id="logo-sub">Git + GitHub — Guide complet pour débutants</div>
+    </div>
+  </div>
+  <div id="counter">Slide <span id="cur-num">1</span> / <span id="total-num">18</span></div>
+  <button class="notes-btn" id="notes-toggle" onclick="toggleNotes()">📝 Notes orales</button>
+</div>
+<div id="main">
+  <div id="slide-wrap"></div>
+  <div id="dots"></div>
+  <div id="notes-panel">
+    <div class="notes-label">🎙 Script oral — ce que tu dis à l'écran</div>
+    <div id="notes-text"></div>
+  </div>
+</div>
+<div id="nav">
+  <button class="nav-btn" id="btn-prev" onclick="go(-1)" disabled>← Précédent</button>
+  <span class="shortcut">← → pour naviguer &nbsp;|&nbsp; N pour les notes</span>
+  <button class="nav-btn primary" id="btn-next" onclick="go(1)">Suivant →</button>
+</div>
+
+<script>
+const slides = [
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 1 — COVER
+// ═══════════════════════════════════════════════════════════
+{title:"",html:`
+<div class="cover-wrap">
+  <div class="cover-icon">🐙</div>
+  <div class="cover-title">GitHub<br><span style="color:var(--accent)">De A à Z</span></div>
+  <div class="cover-sub">Comprendre Git, les commits, les branches, les merges, GitHub, les Pull Requests et tout le workflow professionnel.</div>
+  <div class="cover-tags">
+    <span class="pill pill-acc">Git</span>
+    <span class="pill pill-blue">Repository</span>
+    <span class="pill pill-green">Commits</span>
+    <span class="pill pill-amber">Branches</span>
+    <span class="pill pill-purple">Merge</span>
+    <span class="pill pill-acc">GitHub</span>
+    <span class="pill pill-blue">Pull Request</span>
+    <span class="pill pill-green">.gitignore</span>
+    <span class="pill pill-amber">GitHub Actions</span>
+  </div>
+</div>`,
+notes:`Bonjour ! Aujourd'hui je vous présente Git et GitHub, deux outils absolument indispensables dans le développement web moderne. On va partir de zéro, en comprenant d'abord pourquoi ces outils existent, puis en couvrant tous les concepts : repository, commit, branche, merge, et tout le workflow professionnel. À la fin de cette présentation, vous aurez une vision complète et pratique de Git et GitHub.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 2 — LE PROBLÈME
+// ═══════════════════════════════════════════════════════════
+{title:"Le problème sans contrôle de version",subtitle:"Pourquoi Git a été créé",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-acc">Le chaos sans Git</div>
+      <div class="body-text">Sans outil de versioning, les développeurs se retrouvent avec des dossiers comme ça :</div>
+      <div class="code-block" style="margin-top:10px;line-height:1.9">
+        <div style="color:var(--text3)">📁 mon-projet/</div>
+        <div style="margin-left:16px;color:var(--text2)">📄 index.html</div>
+        <div style="margin-left:16px;color:var(--text2)">📄 index-v2.html</div>
+        <div style="margin-left:16px;color:var(--text2)">📄 index-final.html</div>
+        <div style="margin-left:16px;color:var(--amber)">📄 index-final-2.html</div>
+        <div style="margin-left:16px;color:var(--red)">📄 index-VRAIMENT-final.html</div>
+        <div style="margin-left:16px;color:var(--text3)">📄 index-copie-sauvegarde.html</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label label-acc">Les problèmes concrets</div>
+      <div class="bullets">
+        <div class="bullet"><b>Impossible de revenir en arrière</b> proprement — tu supprimes par erreur du code important</div>
+        <div class="bullet"><b>Collaboration cauchemar</b> — deux personnes modifient le même fichier, l'une écrase le travail de l'autre</div>
+        <div class="bullet"><b>Aucun historique</b> — impossible de savoir qui a modifié quoi et pourquoi</div>
+        <div class="bullet"><b>Peur de modifier</b> — on copie tout avant de toucher à quoi que ce soit</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card card-green">
+      <div class="label label-green">La solution : Git</div>
+      <div class="body-text" style="margin-bottom:12px">Git enregistre <b>chaque modification</b> avec un message, une date, un auteur. Tu peux naviguer dans l'historique, comparer les versions, revenir en arrière, et travailler en équipe sans conflit.</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="dbox db-green" style="width:140px;font-size:11px">Commit 1<div class="db-sub">Page d'accueil</div></div>
+          <div class="arrow">→</div>
+          <div class="dbox db-green" style="width:140px;font-size:11px">Commit 2<div class="db-sub">Ajout navbar</div></div>
+          <div class="arrow">→</div>
+          <div class="dbox db-green" style="width:140px;font-size:11px">Commit 3<div class="db-sub">Fix bug menu</div></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--text3);text-align:center;margin-top:4px">← Historique clair et navigable à tout moment →</div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:4px;border-left:2px solid var(--amber)">
+      <div class="body-text" style="font-size:12px"><b>Créé par Linus Torvalds</b> (le créateur de Linux) en 2005 pour gérer le développement du noyau Linux. Aujourd'hui utilisé par <b>100% des équipes de développement</b> professionnelles.</div>
+    </div>
+  </div>
+</div>`,
+notes:`Avant de parler de Git, comprenons pourquoi il a été créé. Imaginez la situation classique sans outil de versioning : vous travaillez sur un projet web, vous avez peur de modifier votre fichier index.html donc vous faites une copie appelée index-v2.html. Puis index-final.html. Puis index-final-2.html. À la fin vous avez 15 fichiers et vous ne savez plus lequel est le bon. Et si vous travaillez à plusieurs, c'est encore pire : votre collègue vous envoie sa version par email, vous l'écrasez sur la vôtre, tout son travail est perdu. Sans parler de l'impossibilité de revenir en arrière si vous cassez quelque chose. Git résout tous ces problèmes. Il enregistre chaque modification sous forme de "commit" avec un message descriptif, une date et le nom de l'auteur. Vous pouvez naviguer dans tout l'historique, voir exactement ce qui a changé entre deux versions, et revenir à n'importe quel point dans le passé en une commande. Git a été créé en 2005 par Linus Torvalds, le créateur de Linux. Aujourd'hui c'est l'outil de versioning standard dans 100% des équipes professionnelles.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 3 — GIT VS GITHUB
+// ═══════════════════════════════════════════════════════════
+{title:"Git vs GitHub — La distinction fondamentale",subtitle:"Deux choses très différentes souvent confondues",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-acc">🔧 Git — L'outil local</div>
+      <div class="body-text">Git est un <b>logiciel installé sur ton ordinateur</b>. C'est lui qui gère l'historique des versions de ton code. Il fonctionne <b>entièrement en local</b>, sans internet. C'est un outil en ligne de commande.</div>
+      <div style="margin-top:10px" class="bullets">
+        <div class="bullet">Installé sur ta machine (<span class="ci">git --version</span>)</div>
+        <div class="bullet">Fonctionne sans internet</div>
+        <div class="bullet">Gère l'historique local</div>
+        <div class="bullet">Open source et gratuit</div>
+      </div>
+    </div>
+    <div class="card card-blue" style="margin-top:8px">
+      <div class="label label-blue">🌐 GitHub — La plateforme en ligne</div>
+      <div class="body-text">GitHub est un <b>site web</b> (github.com) qui héberge tes dépôts Git dans le cloud. Il ajoute des fonctionnalités collaboratives : interface web, Pull Requests, Issues, Actions…</div>
+      <div style="margin-top:10px" class="bullets">
+        <div class="bullet blue">Plateforme web (github.com)</div>
+        <div class="bullet blue">Héberge tes repos en ligne</div>
+        <div class="bullet blue">Collaboration en équipe</div>
+        <div class="bullet blue">Portfolio / Open source</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:16px">La relation entre Git et GitHub</div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+        <div style="display:flex;gap:12px;align-items:stretch;width:100%">
+          <div class="dbox db-acc" style="flex:1;padding:14px;gap:6px">
+            <div style="font-size:20px">💻</div>
+            <div>Git local</div>
+            <div class="db-sub">Ton PC</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+            <div style="font-family:'JetBrains Mono';font-size:9px;color:var(--green)">git push ↑</div>
+            <div style="width:50px;height:2px;background:var(--text3)"></div>
+            <div style="font-family:'JetBrains Mono';font-size:9px;color:var(--blue)">git pull ↓</div>
+          </div>
+          <div class="dbox db-blue" style="flex:1;padding:14px;gap:6px">
+            <div style="font-size:20px">🌐</div>
+            <div>GitHub</div>
+            <div class="db-sub">Le cloud</div>
+          </div>
+        </div>
+        <div class="card-sm" style="width:100%;text-align:center">
+          <div class="body-text" style="font-size:12px">Git = le camion qui transporte les marchandises.<br>GitHub = l'entrepôt où tout est stocké en ligne.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label" style="margin-bottom:10px">Alternatives à GitHub</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="dbox db-amber" style="flex:1;padding:8px;font-size:11px">GitLab<div class="db-sub">open source</div></div>
+        <div class="dbox db-blue" style="flex:1;padding:8px;font-size:11px">Bitbucket<div class="db-sub">Atlassian</div></div>
+        <div class="dbox db-gray" style="flex:1;padding:8px;font-size:11px">Gitea<div class="db-sub">self-hosted</div></div>
+      </div>
+      <div class="body-text" style="font-size:12px;margin-top:8px;color:var(--text3)">Git reste le même outil — seule la plateforme d'hébergement change.</div>
+    </div>
+  </div>
+</div>`,
+notes:`La confusion numéro un des débutants : confondre Git et GitHub. Ce sont deux choses complètement différentes. Git est un logiciel que vous installez sur votre ordinateur. Il gère l'historique des versions de votre code en local, sur votre machine. Il fonctionne sans internet. C'est un outil en ligne de commande. GitHub, c'est un site web — github.com — qui héberge vos dépôts Git dans le cloud. GitHub utilise Git mais y ajoute une interface web, des fonctionnalités de collaboration comme les Pull Requests et les Issues, des pipelines d'automatisation avec GitHub Actions, et bien plus. La relation entre les deux : vous travaillez en local avec Git sur votre PC, et quand vous voulez partager ou sauvegarder en ligne, vous envoyez votre code sur GitHub avec la commande git push. Quand vous voulez récupérer les modifications d'un collègue, vous les téléchargez avec git pull. Il existe des alternatives à GitHub comme GitLab ou Bitbucket, mais Git reste le même outil — seule la plateforme d'hébergement change.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 4 — LE REPOSITORY
+// ═══════════════════════════════════════════════════════════
+{title:"Le Repository (dépôt)",subtitle:"Le conteneur de tout ton projet et de son historique",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-acc">Définition</div>
+      <div class="body-text">Un <b>repository</b> (ou "repo") est un dossier de projet <b>suivi par Git</b>. Il contient tous tes fichiers + un dossier caché <span class="ci">.git</span> dans lequel Git stocke tout l'historique.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">Dépôt local vs dépôt distant</div>
+      <div class="bullets">
+        <div class="bullet"><b>Local</b> — sur ton ordinateur, créé avec <span class="ci">git init</span> ou <span class="ci">git clone</span></div>
+        <div class="bullet"><b>Remote (distant)</b> — sur GitHub, accessible en ligne par toute l'équipe</div>
+        <div class="bullet">Tu travailles en local, puis tu <b>synchronises</b> avec le remote</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">Créer ou récupérer un repo</div>
+      <div class="code-block" style="line-height:2">
+        <div><span class="cm">Créer un repo dans le dossier courant</span></div>
+        <div><span class="kw">git init</span></div>
+        <div style="margin-top:4px"><span class="cm">Récupérer un repo existant depuis GitHub</span></div>
+        <div><span class="kw">git clone</span> <span class="str">https://github.com/user/repo.git</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:12px">Structure d'un repo Git</div>
+      <div class="code-block" style="line-height:2">
+        <div style="color:var(--amber)">📁 mon-projet/ &nbsp;&nbsp;<span style="color:var(--text3)">← ton dossier projet</span></div>
+        <div style="margin-left:20px;color:var(--red)">📁 .git/ &nbsp;&nbsp;<span style="color:var(--text3)">← dossier caché, NE PAS TOUCHER</span></div>
+        <div style="margin-left:36px;color:var(--text3)">├── config</div>
+        <div style="margin-left:36px;color:var(--text3)">├── HEAD</div>
+        <div style="margin-left:36px;color:var(--text3)">├── objects/ &nbsp;<span style="color:var(--text3);font-size:10px">← tous les commits</span></div>
+        <div style="margin-left:36px;color:var(--text3)">└── refs/ &nbsp;&nbsp;&nbsp;<span style="color:var(--text3);font-size:10px">← les branches</span></div>
+        <div style="margin-left:20px;color:var(--text2)">📄 index.html</div>
+        <div style="margin-left:20px;color:var(--text2)">📄 style.css</div>
+        <div style="margin-left:20px;color:var(--green)">📄 .gitignore</div>
+        <div style="margin-left:20px;color:var(--blue)">📄 README.md</div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:8px;border-left:2px solid var(--red)">
+      <div class="body-text" style="font-size:12px">⚠️ Ne jamais supprimer ou modifier manuellement le dossier <span class="ci">.git</span> — c'est là que Git stocke tout l'historique. Le supprimer revient à perdre tout le versioning.</div>
+    </div>
+    <div class="card-sm" style="margin-top:8px;border-left:2px solid var(--blue)">
+      <div class="body-text" style="font-size:12px">📖 Le fichier <span class="ci">README.md</span> est la page d'accueil de ton repo sur GitHub. Il se rédige en Markdown et explique à quoi sert ton projet.</div>
+    </div>
+  </div>
+</div>`,
+notes:`Un repository, qu'on appelle souvent "repo", c'est tout simplement un dossier de projet suivi par Git. La différence entre un dossier normal et un repo Git, c'est la présence d'un dossier caché nommé point-git. C'est dans ce dossier que Git stocke absolument tout : tout l'historique de vos commits, la liste des branches, la configuration. Vous ne devez jamais le toucher manuellement. Il y a deux types de repos : le repo local sur votre ordinateur, et le repo distant ou "remote" hébergé sur GitHub. Vous travaillez en local et vous synchronisez avec le remote. Pour créer un repo Git dans un dossier existant, vous tapez git init. Pour récupérer un repo déjà existant depuis GitHub, vous utilisez git clone suivi de l'URL. Le fichier README.md est une convention très répandue — c'est un fichier en Markdown qui s'affiche automatiquement sur la page d'accueil de votre repo GitHub. C'est là que vous expliquez ce que fait votre projet, comment l'installer, comment l'utiliser.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 5 — LES 3 ZONES
+// ═══════════════════════════════════════════════════════════
+{title:"Les 3 zones de Git",subtitle:"Comprendre où se trouvent tes fichiers à chaque étape",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-acc">Le concept fondamental</div>
+      <div class="body-text">Git ne sauvegarde pas les fichiers immédiatement. Chaque modification passe par <b>3 zones</b> distinctes avant d'être réellement enregistrée dans l'historique.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">La zone 1 : Working Directory</div>
+      <div class="body-text">C'est ton <b>dossier de travail réel</b> — les fichiers que tu vois dans ton éditeur. Quand tu modifies un fichier, Git le détecte comme "modifié" mais ne le sauvegarde pas encore.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">La zone 2 : Staging Area (Index)</div>
+      <div class="body-text">La <b>zone de préparation</b>. Tu choisis quels fichiers tu veux inclure dans ton prochain commit avec <span class="ci">git add</span>. Utile pour ne commiter que certaines modifications.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">La zone 3 : Repository (.git)</div>
+      <div class="body-text">L'<b>historique permanent</b>. Quand tu fais <span class="ci">git commit</span>, Git prend tout ce qui est en staging et crée un snapshot permanent dans l'historique.</div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:16px">Visualisation des 3 zones</div>
+      <div style="display:flex;gap:6px;align-items:stretch">
+        <div class="zone" style="border-color:rgba(240,80,51,.4);background:rgba(240,80,51,.07)">
+          <div class="zone-icon">📝</div>
+          <div class="zone-title" style="color:var(--accent)">Working<br>Directory</div>
+          <div class="zone-sub">Tes fichiers modifiés</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">
+          <div style="font-size:16px;color:var(--text3)">→</div>
+          <div style="font-family:'JetBrains Mono';font-size:9px;color:var(--acc);text-align:center">git add</div>
+        </div>
+        <div class="zone" style="border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.07)">
+          <div class="zone-icon">📋</div>
+          <div class="zone-title" style="color:var(--amber)">Staging<br>Area</div>
+          <div class="zone-sub">Prêt à commiter</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">
+          <div style="font-size:16px;color:var(--text3)">→</div>
+          <div style="font-family:'JetBrains Mono';font-size:9px;color:var(--green);text-align:center">git commit</div>
+        </div>
+        <div class="zone" style="border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.07)">
+          <div class="zone-icon">🗄️</div>
+          <div class="zone-title" style="color:var(--green)">Repository<br>(.git)</div>
+          <div class="zone-sub">Historique permanent</div>
+        </div>
+      </div>
+      <div class="code-block" style="margin-top:14px;line-height:2">
+        <div><span class="kw">git status</span> <span class="cm">← voir l'état des fichiers dans les zones</span></div>
+        <div><span class="kw">git add</span> <span class="val">index.html</span> <span class="cm">← staging 1 fichier</span></div>
+        <div><span class="kw">git add</span> <span class="val">.</span> <span class="cm">← staging TOUS les fichiers modifiés</span></div>
+        <div><span class="kw">git commit</span> <span class="val">-m</span> <span class="str">"message"</span> <span class="cm">← créer le commit</span></div>
+        <div><span class="kw">git restore</span> <span class="val">--staged</span> <span class="str">fichier</span> <span class="cm">← retirer du staging</span></div>
+      </div>
+    </div>
+  </div>
+</div>`,
+notes:`Une des choses les plus importantes à comprendre dans Git, c'est le concept des 3 zones. Contrairement à ce qu'on pourrait penser, Git ne sauvegarde pas automatiquement chaque modification. Chaque changement passe par trois étapes. La première zone c'est le Working Directory — c'est votre dossier de travail réel, les fichiers que vous voyez dans VS Code. Quand vous modifiez un fichier, Git le détecte et le marque comme "modifié" mais ne fait encore rien. La deuxième zone c'est la Staging Area ou Index — c'est une zone de préparation. Avec la commande git add, vous dites à Git "je veux inclure ces fichiers dans mon prochain commit". C'est très utile car ça vous permet de choisir précisément quelles modifications vous allez enregistrer. La troisième zone c'est le Repository lui-même, dans le dossier point-git. Quand vous tapez git commit, Git prend tout ce qui est dans la Staging Area et crée un snapshot permanent dans l'historique. Pour voir dans quelle zone se trouvent vos fichiers à tout moment, utilisez git status — c'est la commande que vous utiliserez constamment.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 6 — LE COMMIT
+// ═══════════════════════════════════════════════════════════
+{title:"Le Commit — L'unité de base de Git",subtitle:"Un snapshot de ton code à un instant précis",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-acc">Définition</div>
+      <div class="body-text">Un <b>commit</b> est une <b>sauvegarde permanente</b> de l'état de ton projet à un instant précis. C'est l'unité fondamentale de Git. Chaque commit est unique et immuable.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">Ce que contient un commit</div>
+      <div class="bullets">
+        <div class="bullet"><b>Un identifiant unique (SHA)</b> — ex: <span style="font-family:monospace;font-size:11px;color:var(--amber)">a3f2c9d</span></div>
+        <div class="bullet"><b>Un message</b> — ce que tu as fait (ex: "Ajout du header")</div>
+        <div class="bullet"><b>L'auteur</b> — ton nom et email Git</div>
+        <div class="bullet"><b>La date et l'heure</b> exactes</div>
+        <div class="bullet"><b>Un lien vers le commit parent</b> — forme la chaîne d'historique</div>
+        <div class="bullet"><b>Le snapshot des fichiers</b> modifiés</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">Les commandes commit</div>
+      <div class="code-block" style="line-height:2">
+        <div><span class="kw">git commit</span> <span class="val">-m</span> <span class="str">"feat: ajout page contact"</span></div>
+        <div><span class="kw">git commit</span> <span class="val">-am</span> <span class="str">"fix: correction menu"</span> <span class="cm">← add+commit</span></div>
+        <div><span class="kw">git log</span> <span class="cm">← voir l'historique des commits</span></div>
+        <div><span class="kw">git log --oneline</span> <span class="cm">← version condensée</span></div>
+        <div><span class="kw">git show</span> <span class="val">a3f2c9d</span> <span class="cm">← détails d'un commit</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:14px">La chaîne de commits — l'historique</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="dbox db-gray" style="width:48px;height:48px;border-radius:50%;font-size:11px;padding:4px">C1</div>
+          <div style="height:2px;flex:1;background:var(--text3)"></div>
+          <div class="dbox db-gray" style="width:48px;height:48px;border-radius:50%;font-size:11px;padding:4px">C2</div>
+          <div style="height:2px;flex:1;background:var(--text3)"></div>
+          <div class="dbox db-gray" style="width:48px;height:48px;border-radius:50%;font-size:11px;padding:4px">C3</div>
+          <div style="height:2px;flex:1;background:var(--text3)"></div>
+          <div class="dbox db-acc" style="width:48px;height:48px;border-radius:50%;font-size:11px;padding:4px;border-width:2px">HEAD</div>
+        </div>
+        <div style="display:flex;justify-content:space-around;font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace">
+          <span>a3f2c9d</span><span>b8e1d4f</span><span>c7a9012</span><span>d5e3f67</span>
+        </div>
+      </div>
+      <div style="margin-top:12px;background:var(--code-bg);border-radius:8px;padding:12px;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.8">
+        <div style="color:var(--amber)">commit d5e3f67</div>
+        <div><span style="color:var(--text3)">Author:</span> <span style="color:var(--text2)">Yasmine &lt;yasmine@email.com&gt;</span></div>
+        <div><span style="color:var(--text3)">Date:</span> <span style="color:var(--text2)">Thu May 15 2025</span></div>
+        <div style="margin-top:4px;color:var(--green)">    feat: ajout formulaire contact</div>
+      </div>
+      <div class="card-sm" style="margin-top:10px;border-left:2px solid var(--amber)">
+        <div class="body-text" style="font-size:12px">💡 <b>HEAD</b> = pointeur vers le commit courant (le plus récent). C'est là où tu te trouves dans l'historique.</div>
+      </div>
+    </div>
+  </div>
+</div>`,
+notes:`Le commit est l'unité fondamentale de Git. Un commit c'est une sauvegarde permanente et immuable de l'état de votre projet à un instant précis. Pensez à chaque commit comme à une photo dans un album photo : chaque photo capture un moment précis, et vous pouvez feuilleter l'album pour voir l'évolution de votre projet. Chaque commit contient plusieurs informations : un identifiant unique appelé SHA qui ressemble à une série de lettres et chiffres comme "a3f2c9d", un message descriptif que vous écrivez vous-même, votre nom et email, la date et l'heure exactes, et un lien vers le commit précédent. Ces liens forment une chaîne — c'est ce qu'on appelle l'historique. Pour créer un commit, vous tapez git commit -m suivi de votre message entre guillemets. Le message est très important : il doit décrire clairement ce que vous avez fait. Les équipes professionnelles suivent souvent des conventions comme feat pour une nouvelle fonctionnalité, fix pour une correction de bug, docs pour la documentation. Pour voir tout l'historique, vous utilisez git log. HEAD est un pointeur spécial qui indique toujours votre position actuelle dans l'historique.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 7 — LES BRANCHES
+// ═══════════════════════════════════════════════════════════
+{title:"Les Branches",subtitle:"Travailler sur plusieurs fonctionnalités en parallèle sans risque",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-acc">Définition</div>
+      <div class="body-text">Une <b>branche</b> est une ligne de développement indépendante. Elle te permet de travailler sur une fonctionnalité ou un bug sans toucher à la version principale stable du projet.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">La branche principale</div>
+      <div class="body-text"><span class="ci">main</span> (anciennement <span class="ci">master</span>) est la branche principale. C'est la version <b>stable et déployée</b> de ton projet. On ne travaille jamais directement dessus — on crée des branches dédiées.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">Commandes de branches</div>
+      <div class="code-block" style="line-height:2">
+        <div><span class="kw">git branch</span> <span class="cm">← voir toutes les branches</span></div>
+        <div><span class="kw">git branch</span> <span class="val">feature/login</span> <span class="cm">← créer une branche</span></div>
+        <div><span class="kw">git switch</span> <span class="val">feature/login</span> <span class="cm">← changer de branche</span></div>
+        <div><span class="kw">git switch -c</span> <span class="val">feature/login</span> <span class="cm">← créer + changer</span></div>
+        <div><span class="kw">git branch -d</span> <span class="val">feature/login</span> <span class="cm">← supprimer branche</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:16px">Visualisation des branches</div>
+      <!-- Branch diagram using CSS -->
+      <div style="position:relative;padding:10px 0;overflow:hidden">
+        <!-- Main branch line -->
+        <div style="display:flex;align-items:center;gap:0;position:relative;margin-bottom:30px">
+          <div class="dbox db-green" style="width:42px;height:42px;border-radius:50%;font-size:10px;padding:4px;flex-shrink:0">C1</div>
+          <div style="height:2px;width:24px;background:var(--green)"></div>
+          <div class="dbox db-green" style="width:42px;height:42px;border-radius:50%;font-size:10px;padding:4px;flex-shrink:0">C2</div>
+          <div style="height:2px;width:24px;background:var(--green)"></div>
+          <div class="dbox db-green" style="width:42px;height:42px;border-radius:50%;font-size:10px;padding:4px;flex-shrink:0;opacity:.4">C3</div>
+          <div style="height:2px;width:24px;background:var(--green);opacity:.4"></div>
+          <div class="dbox db-green" style="width:42px;height:42px;border-radius:50%;font-size:10px;padding:4px;flex-shrink:0;opacity:.4">C4</div>
+          <div style="position:absolute;top:-6px;right:0;font-size:10px;color:var(--green);font-family:'JetBrains Mono';font-weight:600">main ●</div>
+        </div>
+        <!-- Feature branch -->
+        <div style="display:flex;align-items:center;gap:0;position:relative;margin-left:66px">
+          <div style="width:24px;height:24px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);border-radius:0 0 0 6px;flex-shrink:0;margin-top:-24px;margin-bottom:0;align-self:flex-start"></div>
+          <div class="dbox db-acc" style="width:42px;height:42px;border-radius:50%;font-size:10px;padding:4px;flex-shrink:0">F1</div>
+          <div style="height:2px;width:24px;background:var(--accent)"></div>
+          <div class="dbox db-acc" style="width:42px;height:42px;border-radius:50%;font-size:10px;padding:4px;flex-shrink:0">F2</div>
+          <div style="height:2px;width:24px;background:var(--accent)"></div>
+          <div class="dbox db-acc" style="width:42px;height:42px;border-radius:50%;font-size:10px;padding:4px;flex-shrink:0">F3</div>
+          <div style="position:absolute;bottom:-16px;right:50px;font-size:10px;color:var(--accent);font-family:'JetBrains Mono';font-weight:600">feature/login ●</div>
+        </div>
+      </div>
+      <div class="body-text" style="font-size:12px;margin-top:8px;color:var(--text3)">Les commits F1, F2, F3 sont isolés. La branche main reste stable pendant le développement.</div>
+    </div>
+    <div class="card-sm" style="margin-top:8px;border-left:2px solid var(--amber)">
+      <div class="label label-amber" style="margin-bottom:4px">Convention de nommage</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="pill pill-acc">feature/login</span>
+        <span class="pill pill-blue">fix/bug-navbar</span>
+        <span class="pill pill-green">hotfix/paiement</span>
+        <span class="pill pill-purple">refactor/api</span>
+      </div>
+    </div>
+  </div>
+</div>`,
+notes:`Les branches sont l'une des fonctionnalités les plus puissantes de Git. Une branche c'est une ligne de développement indépendante. Imaginez que vous travaillez sur votre site web et que vous devez simultanément corriger un bug urgent et développer une nouvelle fonctionnalité de connexion. Sans branches, vous seriez bloqué : vous devez finir l'une avant de commencer l'autre. Avec les branches, vous créez une branche "feature/login" pour votre fonctionnalité et une branche "fix/bug-navbar" pour votre correction. Vous travaillez sur les deux en parallèle, complètement indépendamment, sans que l'une n'interfère avec l'autre. La branche "main" est la branche principale — c'est la version stable et déployée de votre projet. La règle d'or dans les équipes professionnelles : on ne travaille jamais directement sur main. On crée toujours une branche dédiée. Pour créer une branche et basculer dessus en une commande, utilisez git switch -c suivi du nom de la branche. La convention de nommage la plus répandue : feature pour les nouvelles fonctionnalités, fix pour les corrections de bugs, hotfix pour les urgences en production.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 8 — MERGE ET CONFLITS
+// ═══════════════════════════════════════════════════════════
+{title:"Merge et Conflits",subtitle:"Fusionner les branches et gérer les collisions",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-blue">
+      <div class="label label-blue">Le Merge</div>
+      <div class="body-text"><b>Merger</b> c'est intégrer les modifications d'une branche dans une autre. Quand ta fonctionnalité est terminée, tu la ramènes dans <span class="ci">main</span>.</div>
+      <div class="code-block" style="margin-top:10px;line-height:2">
+        <div><span class="cm">Se placer sur la branche cible (main)</span></div>
+        <div><span class="kw">git switch</span> <span class="val">main</span></div>
+        <div><span class="cm">Fusionner la feature branch dans main</span></div>
+        <div><span class="kw">git merge</span> <span class="val">feature/login</span></div>
+      </div>
+    </div>
+    <div class="card card-accent" style="margin-top:8px">
+      <div class="label label-acc">⚡ Les conflits de merge</div>
+      <div class="body-text">Un conflit survient quand <b>deux personnes modifient la même ligne</b> d'un fichier. Git ne sait pas quelle version garder — il te demande de décider manuellement.</div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="label">Résoudre un conflit</div>
+      <div class="bullets">
+        <div class="bullet"><span class="ci">git status</span> — identifier les fichiers en conflit</div>
+        <div class="bullet">Ouvrir le fichier et choisir la bonne version</div>
+        <div class="bullet"><span class="ci">git add .</span> puis <span class="ci">git commit</span> — finaliser</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:12px">Marqueurs de conflit dans un fichier</div>
+      <div class="conflict-block">
+        <div class="conflict-head">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD (ta version — main)</div>
+        <div style="padding:6px 12px;font-family:'JetBrains Mono';font-size:11.5px;color:var(--green)">  &lt;h1&gt;Bienvenue sur mon site&lt;/h1&gt;</div>
+        <div class="conflict-sep">======= (séparateur)</div>
+        <div style="padding:6px 12px;font-family:'JetBrains Mono';font-size:11.5px;color:var(--purple)">  &lt;h1&gt;Accueil - Mon Portfolio&lt;/h1&gt;</div>
+        <div class="conflict-other">&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/login (version à merger)</div>
+      </div>
+      <div class="body-text" style="font-size:12px;margin-top:10px;color:var(--text2)">Tu dois choisir : garder ta version, garder celle de la branche, ou combiner les deux. Puis supprimer les marqueurs <span style="color:var(--accent)">&lt;&lt;&lt;</span>, <span style="color:var(--text3)">=====</span>, <span style="color:var(--purple)">&gt;&gt;&gt;</span>.</div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="label" style="margin-bottom:10px">Visualisation du merge</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;flex-wrap:wrap">
+        <div class="dbox db-green" style="padding:7px 10px;font-size:11px">main<div class="db-sub">C1→C2</div></div>
+        <div style="font-size:16px;color:var(--text3)">+</div>
+        <div class="dbox db-acc" style="padding:7px 10px;font-size:11px">feature<div class="db-sub">F1→F2→F3</div></div>
+        <div style="font-size:16px;color:var(--text3)">→</div>
+        <div class="dbox db-blue" style="padding:7px 10px;font-size:11px">Merge<div class="db-sub">commit</div></div>
+        <div style="font-size:16px;color:var(--text3)">→</div>
+        <div class="dbox db-green" style="padding:7px 10px;font-size:11px">main<div class="db-sub">mis à jour ✅</div></div>
+      </div>
+      <div class="card-sm" style="margin-top:8px;border-left:2px solid var(--green)">
+        <div class="body-text" style="font-size:12px">💡 VS Code et les IDE modernes proposent une interface graphique pour résoudre les conflits avec des boutons "Accepter la version actuelle" / "Accepter la version entrante".</div>
+      </div>
+    </div>
+  </div>
+</div>`,
+notes:`Le merge, ou fusion, c'est l'opération qui ramène le travail d'une branche dans une autre. Quand vous avez terminé votre fonctionnalité sur la branche feature/login, vous vous placez sur main avec git switch main, puis vous tapez git merge feature/login. Git intègre automatiquement tous vos commits de la feature branch dans main. Dans le meilleur cas, tout se passe automatiquement sans problème. Mais parfois survient ce qu'on appelle un conflit de merge. Un conflit arrive quand deux personnes ont modifié la même ligne dans le même fichier. Git ne sait pas quelle version garder, alors il ouvre le fichier et y insère des marqueurs visuels. La zone entre chevrons-ouvrants et signes égal, c'est votre version. La zone entre signes égal et chevrons-fermants, c'est la version à merger. Vous devez manuellement décider quelle version garder, ou écrire une version combinée. Puis vous supprimez tous les marqueurs, vous faites git add, et git commit pour finaliser le merge. Les conflits font peur au début mais ils sont très courants et normaux. VS Code et la plupart des IDE modernes offrent une interface graphique très pratique pour les résoudre.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 9 — COMMANDES GIT ESSENTIELLES
+// ═══════════════════════════════════════════════════════════
+{title:"Commandes Git essentielles",subtitle:"Toutes les commandes du quotidien organisées par catégorie",html:`
+<div class="slide-full scroll-area">
+  <div class="grid-2" style="gap:10px">
+    <div class="card">
+      <div class="label label-acc" style="margin-bottom:8px">🚀 Initialisation</div>
+      <div class="code-block" style="line-height:1.9">
+        <div><span class="kw">git init</span> <span class="cm">← créer un repo local</span></div>
+        <div><span class="kw">git clone</span> <span class="str">&lt;url&gt;</span> <span class="cm">← cloner un repo distant</span></div>
+        <div><span class="kw">git config --global user.name</span> <span class="str">"Nom"</span></div>
+        <div><span class="kw">git config --global user.email</span> <span class="str">"email"</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label label-green" style="margin-bottom:8px">📸 Sauvegarder (commit)</div>
+      <div class="code-block" style="line-height:1.9">
+        <div><span class="kw">git status</span> <span class="cm">← état des fichiers</span></div>
+        <div><span class="kw">git add</span> <span class="val">.</span> <span class="cm">← stager tous les fichiers</span></div>
+        <div><span class="kw">git add</span> <span class="val">fichier.js</span> <span class="cm">← stager un fichier</span></div>
+        <div><span class="kw">git commit -m</span> <span class="str">"message"</span> <span class="cm">← créer le commit</span></div>
+        <div><span class="kw">git commit --amend</span> <span class="cm">← modifier le dernier commit</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label label-amber" style="margin-bottom:8px">🌿 Branches</div>
+      <div class="code-block" style="line-height:1.9">
+        <div><span class="kw">git branch</span> <span class="cm">← lister les branches</span></div>
+        <div><span class="kw">git switch -c</span> <span class="val">ma-branche</span> <span class="cm">← créer + basculer</span></div>
+        <div><span class="kw">git switch</span> <span class="val">main</span> <span class="cm">← changer de branche</span></div>
+        <div><span class="kw">git merge</span> <span class="val">ma-branche</span> <span class="cm">← fusionner</span></div>
+        <div><span class="kw">git branch -d</span> <span class="val">ma-branche</span> <span class="cm">← supprimer</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label label-blue" style="margin-bottom:8px">🔄 Synchronisation (remote)</div>
+      <div class="code-block" style="line-height:1.9">
+        <div><span class="kw">git push</span> <span class="val">origin main</span> <span class="cm">← envoyer vers GitHub</span></div>
+        <div><span class="kw">git pull</span> <span class="cm">← récupérer + fusionner</span></div>
+        <div><span class="kw">git fetch</span> <span class="cm">← récupérer sans fusionner</span></div>
+        <div><span class="kw">git remote -v</span> <span class="cm">← voir le remote configuré</span></div>
+        <div><span class="kw">git remote add origin</span> <span class="str">&lt;url&gt;</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label label-purple" style="margin-bottom:8px">🔍 Inspecter</div>
+      <div class="code-block" style="line-height:1.9">
+        <div><span class="kw">git log --oneline</span> <span class="cm">← historique condensé</span></div>
+        <div><span class="kw">git diff</span> <span class="cm">← voir les modifs non stagées</span></div>
+        <div><span class="kw">git diff --staged</span> <span class="cm">← modifs stagées</span></div>
+        <div><span class="kw">git show</span> <span class="val">&lt;sha&gt;</span> <span class="cm">← détails d'un commit</span></div>
+        <div><span class="kw">git blame</span> <span class="val">fichier.js</span> <span class="cm">← qui a écrit quoi</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label" style="color:var(--red);margin-bottom:8px">⏪ Annuler</div>
+      <div class="code-block" style="line-height:1.9">
+        <div><span class="kw">git restore</span> <span class="val">fichier.js</span> <span class="cm">← annuler modif locale</span></div>
+        <div><span class="kw">git restore --staged</span> <span class="val">fichier</span> <span class="cm">← retirer du staging</span></div>
+        <div><span class="kw">git revert</span> <span class="val">&lt;sha&gt;</span> <span class="cm">← annuler un commit (safe)</span></div>
+        <div><span class="kw">git stash</span> <span class="cm">← mettre de côté les modifs</span></div>
+        <div><span class="kw">git stash pop</span> <span class="cm">← restaurer le stash</span></div>
+      </div>
+    </div>
+  </div>
+</div>`,
+notes:`Voici toutes les commandes Git essentielles organisées par catégorie. Pour l'initialisation : git init pour créer un repo local, git clone pour dupliquer un repo existant depuis GitHub. Avant de commencer, configurez votre identité avec git config pour que vos commits aient votre nom et email. Pour sauvegarder votre travail : git status pour voir l'état, git add pour stager les fichiers, git commit -m pour créer le commit. Pour les branches : git switch -c pour créer et basculer en une commande, git merge pour fusionner. Pour la synchronisation avec GitHub : git push pour envoyer vos commits, git pull pour récupérer et fusionner automatiquement les commits distants, git fetch pour récupérer sans fusionner. Pour inspecter : git log --oneline donne un historique très lisible, git diff montre exactement ce qui a changé. Pour annuler : git restore pour annuler des modifications locales, git revert pour annuler un commit de façon sécurisée, git stash pour mettre temporairement de côté des modifications que vous n'êtes pas encore prêt à commiter.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 10 — GITHUB LA PLATEFORME
+// ═══════════════════════════════════════════════════════════
+{title:"GitHub — La plateforme",subtitle:"Interface web, fonctionnalités collaboratives et bien plus",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-acc">C'est quoi GitHub ?</div>
+      <div class="body-text">GitHub est la <b>plateforme d'hébergement de repos Git</b> la plus utilisée au monde. Avec +100 millions de développeurs et +400 millions de repos. C'est aussi un réseau social et un portfolio pour les développeurs.</div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="label">Les fonctionnalités clés</div>
+      <div class="bullets">
+        <div class="bullet"><b>Hébergement de repos</b> — publics (gratuits) ou privés</div>
+        <div class="bullet blue"><b>Issues</b> — suivi des bugs et des tâches</div>
+        <div class="bullet green"><b>Pull Requests (PR)</b> — code review et merge collaboratif</div>
+        <div class="bullet amber"><b>GitHub Actions</b> — automatisation CI/CD</div>
+        <div class="bullet purple"><b>GitHub Pages</b> — hébergement de sites statiques gratuit</div>
+        <div class="bullet"><b>GitHub Copilot</b> — IA intégrée dans l'éditeur</div>
+        <div class="bullet"><b>Organisations</b> — gestion d'équipes</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:12px">Interface d'un repo GitHub</div>
+      <div style="background:#161b22;border-radius:8px;border:1px solid rgba(255,255,255,.1);overflow:hidden;font-size:11px">
+        <!-- Header bar -->
+        <div style="background:#0d1117;padding:8px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,.08)">
+          <div style="font-size:16px">🐙</div>
+          <span style="color:var(--blue)">yasmine</span><span style="color:rgba(255,255,255,.3)"> / </span><span style="color:var(--text);font-weight:600">mon-portfolio</span>
+          <span class="pill pill-green" style="margin-left:auto">Public</span>
+        </div>
+        <!-- Tabs -->
+        <div style="display:flex;gap:0;background:#0d1117;border-bottom:1px solid rgba(255,255,255,.08)">
+          <div style="padding:8px 16px;color:var(--text);border-bottom:2px solid var(--accent);font-size:11px">📄 Code</div>
+          <div style="padding:8px 16px;color:rgba(255,255,255,.5);font-size:11px">⚠️ Issues (3)</div>
+          <div style="padding:8px 16px;color:rgba(255,255,255,.5);font-size:11px">🔀 Pull Requests (1)</div>
+          <div style="padding:8px 16px;color:rgba(255,255,255,.5);font-size:11px">⚡ Actions</div>
+        </div>
+        <!-- File list -->
+        <div style="padding:8px">
+          <div style="padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.8)">📁 src</div>
+          <div style="padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.8)">📄 index.html <span style="color:rgba(255,255,255,.3);float:right">feat: ajout section about</span></div>
+          <div style="padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.8)">📄 style.css <span style="color:rgba(255,255,255,.3);float:right">fix: responsive mobile</span></div>
+          <div style="padding:6px 10px;color:var(--green)">📄 README.md <span style="color:rgba(255,255,255,.3);float:right">docs: mise à jour readme</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:8px;border-left:2px solid var(--amber)">
+      <div class="body-text" style="font-size:12px">💡 Ton profil GitHub <b>est ton CV</b> en tant que développeur. Les recruteurs regardent tes repos, tes contributions, et ta régularité (le graphe de contributions vert).</div>
+    </div>
+  </div>
+</div>`,
+notes:`GitHub est la plateforme d'hébergement de repos Git la plus utilisée au monde, avec plus de 100 millions de développeurs. C'est bien plus qu'un simple stockage de code. GitHub offre de nombreuses fonctionnalités collaboratives. Les Issues permettent de suivre les bugs et les tâches à faire — c'est comme un gestionnaire de tickets. Les Pull Requests permettent de proposer du code à mergerontre, de faire des code reviews et de discuter des modifications avant de les intégrer. GitHub Actions permet d'automatiser des tâches comme les tests, le build et le déploiement. GitHub Pages permet d'héberger gratuitement des sites web statiques directement depuis votre repo. L'interface du repo montre vos fichiers, les derniers messages de commit à côté de chaque fichier, et les onglets pour les Issues, Pull Requests et Actions. Un point très important : votre profil GitHub est votre CV en tant que développeur. Les recruteurs regardent vos repos, votre activité, la qualité de votre code. Avoir un profil GitHub actif avec des projets bien documentés est un vrai avantage pour trouver un emploi.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 11 — CLONE PUSH PULL
+// ═══════════════════════════════════════════════════════════
+{title:"Clone, Push, Pull — Synchroniser avec GitHub",subtitle:"Les commandes pour travailler entre ton PC et le cloud",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card">
+      <div class="label label-blue" style="margin-bottom:6px">📥 git clone — Récupérer un repo</div>
+      <div class="body-text">Télécharge un repo GitHub sur ton PC. Crée automatiquement un dossier avec tout le code et tout l'historique Git.</div>
+      <div class="code-block" style="margin-top:8px;line-height:2">
+        <div><span class="kw">git clone</span> <span class="str">https://github.com/user/repo.git</span></div>
+        <div><span class="cm">← crée le dossier "repo" en local</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="label label-acc" style="margin-bottom:6px">📤 git push — Envoyer vers GitHub</div>
+      <div class="body-text">Envoie tes commits locaux vers le repo distant. Tu dois avoir fait au moins un commit avant de pusher.</div>
+      <div class="code-block" style="margin-top:8px;line-height:2">
+        <div><span class="kw">git push</span> <span class="val">origin main</span> <span class="cm">← push sur main</span></div>
+        <div><span class="kw">git push -u origin</span> <span class="val">feature/login</span> <span class="cm">← push nouvelle branche</span></div>
+        <div><span class="kw">git push --force</span> <span class="cm">← ⚠️ à utiliser avec prudence</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="label label-green" style="margin-bottom:6px">📨 git pull — Récupérer les modifications</div>
+      <div class="body-text">Télécharge les commits distants et les fusionne dans ta branche locale. <b>git pull = git fetch + git merge</b>.</div>
+      <div class="code-block" style="margin-top:8px;line-height:2">
+        <div><span class="kw">git pull</span> <span class="cm">← récupère et fusionne</span></div>
+        <div><span class="kw">git fetch</span> <span class="cm">← récupère seulement (sans fusionner)</span></div>
+        <div><span class="kw">git pull origin main</span> <span class="cm">← depuis main du remote</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:16px">Flux de travail complet</div>
+      <div style="display:flex;gap:12px;align-items:stretch">
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <div class="dbox db-acc" style="padding:10px;gap:4px"><div style="font-size:18px">💻</div><div>Ton PC local</div><div class="db-sub">git commit</div></div>
+          <div class="card-sm" style="font-size:10px;font-family:monospace;color:var(--text3)">1. git add .<br>2. git commit -m "..."<br>3. git push</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:space-around">
+          <div style="text-align:center">
+            <div style="font-size:18px;color:var(--accent)">↑</div>
+            <div style="font-size:9px;font-family:monospace;color:var(--accent)">git push</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:9px;font-family:monospace;color:var(--green)">git pull</div>
+            <div style="font-size:18px;color:var(--green)">↓</div>
+          </div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <div class="dbox db-blue" style="padding:10px;gap:4px"><div style="font-size:18px">🌐</div><div>GitHub</div><div class="db-sub">Remote origin</div></div>
+          <div class="card-sm" style="font-size:10px;font-family:monospace;color:var(--text3)">Code partagé<br>Historique commun<br>Source de vérité</div>
+        </div>
+      </div>
+      <div class="card-sm" style="margin-top:10px">
+        <div class="label label-amber" style="margin-bottom:4px">Règle d'or en équipe</div>
+        <div class="body-text" style="font-size:12px">Toujours faire <span class="ci">git pull</span> <b>avant</b> de commencer à travailler et <b>avant</b> de pusher. Ça évite les conflits et garde ton code à jour.</div>
+      </div>
+    </div>
+  </div>
+</div>`,
+notes:`Les trois commandes de synchronisation entre votre machine et GitHub sont clone, push et pull. Git clone récupère un repo entier depuis GitHub sur votre ordinateur. Il crée automatiquement un dossier local avec tout le code et tout l'historique. C'est la commande que vous utilisez une seule fois au début pour récupérer un projet. Git push envoie vos commits locaux vers GitHub. Vous devez d'abord avoir fait des commits. La première fois que vous poussez une nouvelle branche, vous utilisez git push -u origin suivi du nom de la branche, pour lier votre branche locale à la branche distante. Git pull télécharge les commits distants et les fusionne automatiquement dans votre branche locale. C'est l'équivalent de faire git fetch suivi de git merge. La règle d'or quand on travaille en équipe : toujours faire git pull avant de commencer à travailler le matin, et toujours faire git pull avant de pusher. Ça garantit que votre code est à jour et évite les conflits.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 12 — FORK ET PULL REQUEST
+// ═══════════════════════════════════════════════════════════
+{title:"Fork et Pull Request",subtitle:"Contribuer à un projet et proposer du code pour review",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-blue">
+      <div class="label label-blue">🍴 Le Fork</div>
+      <div class="body-text">Un <b>fork</b> est une <b>copie d'un repo dans ton propre compte GitHub</b>. Tu peux modifier cette copie librement sans toucher à l'original. C'est la base de la contribution open source.</div>
+      <div style="margin-top:10px;display:flex;align-items:center;gap:8px">
+        <div class="dbox db-blue" style="padding:8px;font-size:11px;flex:1">repo original<div class="db-sub">autre compte</div></div>
+        <div class="arrow">→</div>
+        <div style="font-size:10px;font-family:monospace;color:var(--blue)">Fork</div>
+        <div class="arrow">→</div>
+        <div class="dbox db-acc" style="padding:8px;font-size:11px;flex:1">ta copie<div class="db-sub">ton compte</div></div>
+      </div>
+    </div>
+    <div class="card card-green" style="margin-top:8px">
+      <div class="label label-green">🔀 La Pull Request (PR)</div>
+      <div class="body-text">Une <b>Pull Request</b> est une demande de merger tes modifications dans un autre repo (ou dans main). C'est aussi un espace de <b>code review</b> — tes collègues commentent et valident ton code avant le merge.</div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="label">Étapes d'une PR</div>
+      <div class="bullets">
+        <div class="bullet green">Créer une branche + coder la fonctionnalité</div>
+        <div class="bullet green">Pusher la branche sur GitHub</div>
+        <div class="bullet green">Ouvrir une PR sur GitHub</div>
+        <div class="bullet green">Code review par les collègues</div>
+        <div class="bullet green">Corrections si nécessaire</div>
+        <div class="bullet green">Approbation → Merge dans main</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:12px">Interface d'une Pull Request GitHub</div>
+      <div style="background:#161b22;border-radius:8px;border:1px solid rgba(255,255,255,.1);overflow:hidden;font-size:11px">
+        <div style="background:#0d1117;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.08)">
+          <div style="font-weight:600;color:var(--text);margin-bottom:3px">✅ feat: ajout page contact #42</div>
+          <div style="color:rgba(255,255,255,.4)">yasmine veut merger <span style="color:var(--acc)">feature/contact</span> → <span style="color:var(--green)">main</span></div>
+        </div>
+        <div style="padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.08)">
+          <div style="color:rgba(255,255,255,.7);line-height:1.6">Ajout du formulaire de contact avec validation côté client. Les champs nom, email et message sont requis.</div>
+        </div>
+        <div style="padding:6px 14px;background:rgba(52,211,153,.07);border-bottom:1px solid rgba(255,255,255,.06);color:var(--green)">
+          ✓ Revision de <b>mentor_ali</b> : "Super propre, merge !"
+        </div>
+        <div style="display:flex;justify-content:flex-end;padding:8px 14px;gap:6px">
+          <div style="padding:5px 12px;border-radius:5px;background:rgba(248,113,113,.2);color:var(--red);font-size:10px">❌ Rejeter</div>
+          <div style="padding:5px 12px;border-radius:5px;background:rgba(52,211,153,.2);color:var(--green);font-size:10px;font-weight:600">✅ Merge PR</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="label" style="margin-bottom:8px">Workflow Fork → PR (open source)</div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:10px">
+        <div class="dbox db-blue" style="padding:6px;font-size:10px">Repo original</div>
+        <div class="arrow" style="font-size:14px">→</div>
+        <div class="dbox db-acc" style="padding:6px;font-size:10px">Fork (ton compte)</div>
+        <div class="arrow" style="font-size:14px">→</div>
+        <div class="dbox db-amber" style="padding:6px;font-size:10px">Clone local</div>
+        <div class="arrow" style="font-size:14px">→</div>
+        <div class="dbox db-green" style="padding:6px;font-size:10px">Modifications</div>
+        <div class="arrow" style="font-size:14px">→</div>
+        <div class="dbox db-purple" style="padding:6px;font-size:10px">PR → original</div>
+      </div>
+    </div>
+  </div>
+</div>`,
+notes:`Le fork et la Pull Request sont les deux concepts qui définissent la collaboration sur GitHub. Un fork c'est une copie complète d'un repo dans votre propre compte GitHub. Quand vous trouvez un projet open source que vous voulez améliorer, vous forkez le repo. Vous avez maintenant votre propre copie sur laquelle vous pouvez travailler librement sans toucher à l'original. Une Pull Request, ou PR, est une demande de merger vos modifications dans un autre repo. Vous avez travaillé sur votre fork ou sur une feature branch, vous avez pushé, et maintenant vous demandez que vos modifications soient intégrées. Mais c'est aussi bien plus qu'une simple demande de merge : c'est un espace de discussion et de code review. Vos collègues peuvent voir exactement quelles lignes vous avez modifiées, laisser des commentaires ligne par ligne, demander des modifications. Une fois que tout le monde est satisfait et que les reviews sont approuvées, le code est mergé dans main. Dans les équipes professionnelles, personne n'a le droit de pusher directement sur main — tout passe par des Pull Requests. C'est une protection importante pour la qualité du code.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 13 — GITIGNORE
+// ═══════════════════════════════════════════════════════════
+{title:".gitignore — Ce qu'on ne partage pas",subtitle:"Exclure les fichiers sensibles et inutiles de Git",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-acc">C'est quoi .gitignore ?</div>
+      <div class="body-text">Le fichier <span class="ci">.gitignore</span> liste les fichiers et dossiers que Git doit <b>ignorer complètement</b> — ne jamais tracker, ne jamais commiter, ne jamais envoyer sur GitHub.</div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="label label-acc">Pourquoi c'est crucial ?</div>
+      <div class="bullets">
+        <div class="bullet"><b>Sécurité</b> — ne jamais mettre <span class="ci">.env</span> sur GitHub (mots de passe, clés API !)</div>
+        <div class="bullet"><b>Performance</b> — <span class="ci">node_modules</span> = des milliers de fichiers inutiles à partager</div>
+        <div class="bullet"><b>Propreté</b> — pas de fichiers de build, de cache, ou d'IDE</div>
+        <div class="bullet"><b>Légèreté</b> — repo plus petit, clone plus rapide</div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:8px;border-left:2px solid var(--red)">
+      <div class="body-text" style="font-size:12px">⚠️ <b>Attention :</b> Si tu commites accidentellement ton fichier .env avec tes mots de passe sur GitHub, tu dois considérer toutes ces clés comme compromises et les changer immédiatement.</div>
+    </div>
+    <div class="card-sm" style="margin-top:6px;border-left:2px solid var(--blue)">
+      <div class="body-text" style="font-size:12px">💡 Le site <b>gitignore.io</b> génère automatiquement un .gitignore adapté à ta stack (Node.js, React, Python…).</div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:10px">Exemple de .gitignore pour un projet Node.js</div>
+      <div class="code-block" style="line-height:1.9;font-size:12px">
+        <div style="color:var(--text3)"># Dépendances (des milliers de fichiers)</div>
+        <div style="color:var(--accent)">node_modules/</div>
+        <div style="margin-top:4px;color:var(--text3)"># Variables d'environnement (TRÈS IMPORTANT !!)</div>
+        <div style="color:var(--red)">.env</div>
+        <div style="color:var(--red)">.env.local</div>
+        <div style="color:var(--red)">.env.production</div>
+        <div style="margin-top:4px;color:var(--text3)"># Fichiers de build</div>
+        <div style="color:var(--amber)">dist/</div>
+        <div style="color:var(--amber)">build/</div>
+        <div style="margin-top:4px;color:var(--text3)"># Cache</div>
+        <div style="color:var(--purple)">.cache/</div>
+        <div style="color:var(--purple)">.next/</div>
+        <div style="margin-top:4px;color:var(--text3)"># Système / IDE</div>
+        <div style="color:var(--text2)">.DS_Store</div>
+        <div style="color:var(--text2)">*.log</div>
+        <div style="color:var(--text2)">.vscode/settings.json</div>
+        <div style="margin-top:4px;color:var(--text3)"># Uploads locaux</div>
+        <div style="color:var(--blue)">uploads/</div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:8px">
+      <div class="label" style="margin-bottom:4px">Syntaxe rapide</div>
+      <div class="body-text" style="font-size:12px">
+        <span class="ci">dossier/</span> — ignore tout un dossier &nbsp;|&nbsp;
+        <span class="ci">*.log</span> — ignore tous les fichiers .log &nbsp;|&nbsp;
+        <span class="ci">!important.log</span> — exception (ne pas ignorer)
+      </div>
+    </div>
+  </div>
+</div>`,
+notes:`Le fichier .gitignore est un fichier texte que vous placez à la racine de votre projet. Il contient la liste de tous les fichiers et dossiers que Git doit complètement ignorer. Pourquoi est-ce si important ? D'abord pour la sécurité : votre fichier .env contient vos mots de passe de base de données, vos clés API secrètes, vos tokens d'accès. Si vous publiez ce fichier sur GitHub, n'importe qui dans le monde peut y accéder. C'est une des erreurs les plus courantes et les plus dangereuses des développeurs débutants. Deuxièmement pour la performance : le dossier node_modules peut contenir des centaines de milliers de fichiers qui font plusieurs centaines de mégaoctets. Il n'y a aucune raison de les partager sur GitHub puisque n'importe qui peut les recréer avec npm install. Pour créer un bon .gitignore rapidement, utilisez le site gitignore.io : vous entrez votre stack technique, par exemple Node.js et React, et il génère automatiquement un fichier .gitignore complet. La règle absolue : créez toujours votre .gitignore AVANT votre premier git commit. Si vous avez accidentellement commité des informations sensibles, changez immédiatement toutes les clés compromises.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 14 — GITHUB ACTIONS
+// ═══════════════════════════════════════════════════════════
+{title:"GitHub Actions — Automatisation CI/CD",subtitle:"Lancer des tâches automatiquement à chaque push ou Pull Request",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-amber">
+      <div class="label label-amber">C'est quoi GitHub Actions ?</div>
+      <div class="body-text">GitHub Actions permet d'<b>automatiser des tâches</b> (build, tests, déploiement) directement depuis GitHub. Ces tâches se déclenchent sur des événements : un push, une PR, un merge, une release…</div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="label">CI/CD — c'est quoi ?</div>
+      <div class="bullets">
+        <div class="bullet amber"><b>CI — Intégration Continue</b> : lancer les tests automatiquement à chaque push pour détecter les bugs immédiatement</div>
+        <div class="bullet amber"><b>CD — Déploiement Continu</b> : déployer automatiquement l'app sur le serveur après validation</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="label">Exemples concrets</div>
+      <div class="bullets">
+        <div class="bullet">À chaque push → lancer les tests Jest</div>
+        <div class="bullet">À chaque PR → vérifier le code avec ESLint</div>
+        <div class="bullet">À chaque merge sur main → déployer sur Render</div>
+        <div class="bullet">Tous les lundis → envoyer un rapport par email</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:10px">Exemple de workflow GitHub Actions</div>
+      <div class="code-block" style="line-height:1.75;font-size:11.5px">
+        <div style="color:var(--text3)">📁 .github/workflows/ci.yml</div>
+        <div style="height:6px"></div>
+        <div><span class="kw">name:</span> <span class="str">CI — Tests automatiques</span></div>
+        <div style="height:4px"></div>
+        <div><span class="kw">on:</span></div>
+        <div style="margin-left:16px"><span class="kw">push:</span> <span class="cm">← se lance à chaque push</span></div>
+        <div style="margin-left:16px"><span class="kw">pull_request:</span> <span class="cm">← et à chaque PR</span></div>
+        <div style="height:4px"></div>
+        <div><span class="kw">jobs:</span></div>
+        <div style="margin-left:16px"><span class="val">test:</span></div>
+        <div style="margin-left:32px"><span class="kw">runs-on:</span> <span class="str">ubuntu-latest</span></div>
+        <div style="margin-left:32px"><span class="kw">steps:</span></div>
+        <div style="margin-left:48px"><span class="val">- uses:</span> <span class="str">actions/checkout@v3</span></div>
+        <div style="margin-left:48px"><span class="val">- name:</span> <span class="str">Install</span></div>
+        <div style="margin-left:64px"><span class="kw">run:</span> <span class="str">npm install</span></div>
+        <div style="margin-left:48px"><span class="val">- name:</span> <span class="str">Tests</span></div>
+        <div style="margin-left:64px"><span class="kw">run:</span> <span class="str">npm test</span></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <div class="card-sm" style="flex:1;text-align:center;border-color:rgba(52,211,153,.3)">
+        <div style="font-size:18px;margin-bottom:4px">✅</div>
+        <div style="font-size:11px;color:var(--green)">Tests passés</div>
+        <div style="font-size:10px;color:var(--text3)">PR approuvable</div>
+      </div>
+      <div class="card-sm" style="flex:1;text-align:center;border-color:rgba(248,113,113,.3)">
+        <div style="font-size:18px;margin-bottom:4px">❌</div>
+        <div style="font-size:11px;color:var(--red)">Tests échoués</div>
+        <div style="font-size:10px;color:var(--text3)">PR bloquée</div>
+      </div>
+    </div>
+  </div>
+</div>`,
+notes:`GitHub Actions est le système d'automatisation intégré à GitHub. Il permet de déclencher automatiquement des tâches sur des événements précis. Ces tâches sont définies dans des fichiers YAML placés dans le dossier .github/workflows à la racine de votre repo. Le concept clé derrière GitHub Actions c'est le CI/CD. CI signifie Intégration Continue : à chaque fois que quelqu'un pousse du code ou ouvre une Pull Request, GitHub Actions lance automatiquement vos tests. Si les tests échouent, la PR est bloquée et ne peut pas être mergée. CD signifie Déploiement Continu : à chaque merge sur main après validation, votre application est automatiquement déployée sur votre serveur. Vous n'avez plus besoin de déployer manuellement. Dans l'exemple que je vous montre, le workflow se déclenche à chaque push et à chaque Pull Request. Il utilise Ubuntu comme environnement, installe les dépendances avec npm install, puis lance les tests avec npm test. Si les tests passent, une coche verte apparaît sur la PR. Si non, une croix rouge bloque le merge. GitHub Actions offre des milliers d'actions prêtes à l'emploi dans la marketplace — pour déployer sur AWS, Render, Heroku, pour linter du code, pour envoyer des notifications Slack, et bien plus.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 15 — GITHUB PAGES
+// ═══════════════════════════════════════════════════════════
+{title:"GitHub Pages — Hébergement gratuit",subtitle:"Publier un site web directement depuis ton repo GitHub",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-purple">
+      <div class="label label-purple">C'est quoi GitHub Pages ?</div>
+      <div class="body-text">GitHub Pages est un service d'<b>hébergement gratuit</b> de sites web statiques directement depuis un repo GitHub. Parfait pour les portfolios, la documentation, et les pages de présentation.</div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="label">Ce qu'on peut héberger</div>
+      <div class="bullets">
+        <div class="bullet purple"><b>Portfolio personnel</b> — avec HTML/CSS/JS ou React</div>
+        <div class="bullet purple"><b>Documentation de projet</b></div>
+        <div class="bullet purple"><b>Blog statique</b> — avec Jekyll ou Hugo</div>
+        <div class="bullet purple"><b>Landing page</b> d'un projet open source</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="label">Comment activer GitHub Pages</div>
+      <div class="bullets">
+        <div class="bullet">Aller dans <b>Settings</b> de ton repo GitHub</div>
+        <div class="bullet">Rubrique <b>Pages</b> dans le menu</div>
+        <div class="bullet">Choisir la branche source (souvent <span class="ci">main</span>)</div>
+        <div class="bullet">Ton site est en ligne en quelques secondes !</div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:8px;border-left:2px solid var(--purple)">
+      <div class="body-text" style="font-size:12px">🔗 L'URL générée automatiquement : <span style="color:var(--purple);font-family:monospace;font-size:11px">https://yasmine.github.io/mon-portfolio</span></div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:12px">Workflow complet pour publier</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,.3);border:1px solid var(--purple);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--purple);flex-shrink:0">1</div>
+          <div class="body-text" style="font-size:12.5px">Créer le repo <span class="ci">mon-portfolio</span> sur GitHub</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,.3);border:1px solid var(--purple);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--purple);flex-shrink:0">2</div>
+          <div class="body-text" style="font-size:12.5px">Coder son site en local (HTML/CSS/JS)</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,.3);border:1px solid var(--purple);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--purple);flex-shrink:0">3</div>
+          <div class="code-block" style="flex:1;line-height:1.8;font-size:11px">
+            <div><span class="kw">git add</span> . && <span class="kw">git commit</span> <span class="val">-m</span> <span class="str">"init"</span></div>
+            <div><span class="kw">git push origin main</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,.3);border:1px solid var(--purple);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--purple);flex-shrink:0">4</div>
+          <div class="body-text" style="font-size:12.5px">Settings → Pages → activer sur <span class="ci">main</span></div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="width:24px;height:24px;border-radius:50%;background:rgba(52,211,153,.3);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--green);flex-shrink:0">✓</div>
+          <div class="dbox db-purple" style="flex:1;padding:8px">Site en ligne gratuitement !<div class="db-sub">yasmine.github.io/mon-portfolio</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:8px;border-left:2px solid var(--amber)">
+      <div class="body-text" style="font-size:12px">💡 Chaque <span class="ci">git push</span> sur <span class="ci">main</span> met à jour ton site automatiquement. Ton portfolio est toujours à jour sans intervention manuelle.</div>
+    </div>
+  </div>
+</div>`,
+notes:`GitHub Pages est un service d'hébergement gratuit intégré à GitHub. Il vous permet de publier un site web statique directement depuis votre repo. C'est parfait pour votre portfolio de développeur, pour la documentation d'un projet, ou pour une landing page. Les sites hébergés sur GitHub Pages sont accessibles via une URL au format votre-nom-d-utilisateur.github.io suivi du nom du repo. Pour activer GitHub Pages, vous allez dans les paramètres de votre repo, dans la rubrique Pages, vous choisissez la branche source — généralement main — et votre site est en ligne en quelques secondes. Le point très pratique : à chaque fois que vous faites un git push sur main, GitHub Pages met automatiquement à jour votre site. Votre portfolio sera toujours à jour dès que vous committez une modification. Pour les applications React ou Vue qui nécessitent un build, il existe des workflows GitHub Actions dédiés qui buildent automatiquement votre projet avant de le déployer sur GitHub Pages. C'est vraiment un outil formidable pour montrer votre travail à des recruteurs ou à des clients potentiels.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 16 — WORKFLOW SOLO
+// ═══════════════════════════════════════════════════════════
+{title:"Workflow solo complet",subtitle:"La routine quotidienne d'un développeur avec Git et GitHub",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-acc">Le workflow en solo</div>
+      <div class="body-text">Même en travaillant seul, Git te protège et t'organise. Voici les bonnes habitudes à avoir dès le début.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <div style="width:26px;height:26px;border-radius:50%;background:rgba(240,80,51,.2);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent);flex-shrink:0">1</div>
+        <div class="card-sm" style="flex:1">
+          <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px">Créer le projet</div>
+          <div class="code-block" style="font-size:11px;line-height:1.7"><span class="kw">git init</span> &nbsp; <span class="cm">ou</span> &nbsp; <span class="kw">git clone</span> <span class="str">&lt;url&gt;</span></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <div style="width:26px;height:26px;border-radius:50%;background:rgba(240,80,51,.2);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent);flex-shrink:0">2</div>
+        <div class="card-sm" style="flex:1">
+          <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px">Créer une branche pour chaque fonctionnalité</div>
+          <div class="code-block" style="font-size:11px;line-height:1.7"><span class="kw">git switch -c</span> <span class="val">feature/ma-fonctionnalite</span></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <div style="width:26px;height:26px;border-radius:50%;background:rgba(240,80,51,.2);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent);flex-shrink:0">3</div>
+        <div class="card-sm" style="flex:1">
+          <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px">Coder + commiter régulièrement</div>
+          <div class="code-block" style="font-size:11px;line-height:1.7">
+            <div><span class="kw">git add</span> . && <span class="kw">git commit -m</span> <span class="str">"feat: ..."</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <div style="width:26px;height:26px;border-radius:50%;background:rgba(240,80,51,.2);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent);flex-shrink:0">4</div>
+        <div class="card-sm" style="flex:1">
+          <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px">Merger dans main quand terminé</div>
+          <div class="code-block" style="font-size:11px;line-height:1.7">
+            <div><span class="kw">git switch</span> main && <span class="kw">git merge</span> <span class="val">feature/ma-fonctionnalite</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <div style="width:26px;height:26px;border-radius:50%;background:rgba(52,211,153,.2);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--green);flex-shrink:0">5</div>
+        <div class="card-sm" style="flex:1">
+          <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px">Pousser sur GitHub (backup + portfolio)</div>
+          <div class="code-block" style="font-size:11px;line-height:1.7"><span class="kw">git push origin main</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:12px">Bonnes pratiques des messages de commit</div>
+      <div class="code-block" style="line-height:2">
+        <div><span class="str">feat:</span> <span class="cm">nouvelle fonctionnalité</span></div>
+        <div><span class="val">fix:</span> <span class="cm">correction de bug</span></div>
+        <div><span class="kw">docs:</span> <span class="cm">modification de documentation</span></div>
+        <div style="color:var(--amber)">style:</div><span class="cm"> formatage (pas de logique)</span>
+        <div style="color:var(--purple)">refactor:</div><span class="cm"> restructuration du code</span>
+        <div style="color:var(--blue)">test:</div><span class="cm"> ajout ou modification de tests</span>
+        <div style="color:var(--text2)">chore:</div><span class="cm"> maintenance, dépendances</span>
+      </div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="label label-acc" style="margin-bottom:8px">❌ vs ✅ Messages de commit</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="color:var(--red);flex-shrink:0">❌</span>
+          <div class="card-sm" style="flex:1;border-color:rgba(248,113,113,.3);font-family:monospace;font-size:11px;color:var(--red)">"modifs"</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="color:var(--red);flex-shrink:0">❌</span>
+          <div class="card-sm" style="flex:1;border-color:rgba(248,113,113,.3);font-family:monospace;font-size:11px;color:var(--red)">"wip"</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="color:var(--green);flex-shrink:0">✅</span>
+          <div class="card-sm" style="flex:1;border-color:rgba(52,211,153,.3);font-family:monospace;font-size:11px;color:var(--green)">"feat: ajout formulaire contact avec validation"</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="color:var(--green);flex-shrink:0">✅</span>
+          <div class="card-sm" style="flex:1;border-color:rgba(52,211,153,.3);font-family:monospace;font-size:11px;color:var(--green)">"fix: correction du bug de double soumission"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`,
+notes:`Voici le workflow complet à adopter quand vous travaillez en solo. Étape 1 : initialisez votre repo avec git init, ou clonez-le depuis GitHub. Étape 2 : avant de commencer chaque nouvelle fonctionnalité, créez une branche dédiée avec git switch -c. Même en solo, travailler en branches vous permet de garder main stable et de revenir facilement en arrière si quelque chose ne va pas. Étape 3 : codez et commitez régulièrement. Ne faites pas un seul commit géant à la fin de la journée. Commitez à chaque petite étape logique : "ajout du formulaire HTML", "validation JavaScript", "intégration avec l'API". C'est comme des points de sauvegarde dans un jeu vidéo. Étape 4 : quand votre fonctionnalité est terminée et testée, revenez sur main et mergez. Étape 5 : poussez sur GitHub. Même en solo, pousser régulièrement sur GitHub c'est votre backup dans le cloud. Si votre ordinateur tombe en panne, vous ne perdez rien. Les messages de commit sont très importants. Évitez les messages vagues comme "modifs" ou "wip". Utilisez la convention : feat pour une nouvelle fonctionnalité, fix pour un bug, docs pour la documentation. Un bon message de commit vous permettra dans 6 mois de comprendre exactement ce que vous avez fait.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 17 — WORKFLOW EQUIPE
+// ═══════════════════════════════════════════════════════════
+{title:"Workflow en équipe",subtitle:"Le Feature Branch Workflow — le standard professionnel",html:`
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-blue">
+      <div class="label label-blue">Le Feature Branch Workflow</div>
+      <div class="body-text">En équipe, chaque développeur travaille sur sa <b>propre branche</b>. Personne ne touche jamais directement à <span class="ci">main</span>. Tout passe par des <b>Pull Requests</b> avec code review.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="width:22px;height:22px;border-radius:50%;background:rgba(55,138,221,.2);border:1px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--blue);flex-shrink:0">1</div>
+        <div class="body-text" style="font-size:12.5px"><span class="ci">git pull origin main</span> — mettre à jour</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="width:22px;height:22px;border-radius:50%;background:rgba(55,138,221,.2);border:1px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--blue);flex-shrink:0">2</div>
+        <div class="body-text" style="font-size:12.5px"><span class="ci">git switch -c feature/xxx</span> — nouvelle branche</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="width:22px;height:22px;border-radius:50%;background:rgba(55,138,221,.2);border:1px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--blue);flex-shrink:0">3</div>
+        <div class="body-text" style="font-size:12.5px">Coder + commiter régulièrement</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="width:22px;height:22px;border-radius:50%;background:rgba(55,138,221,.2);border:1px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--blue);flex-shrink:0">4</div>
+        <div class="body-text" style="font-size:12.5px"><span class="ci">git push -u origin feature/xxx</span> — pousser</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="width:22px;height:22px;border-radius:50%;background:rgba(55,138,221,.2);border:1px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--blue);flex-shrink:0">5</div>
+        <div class="body-text" style="font-size:12.5px">Ouvrir une <b>Pull Request</b> sur GitHub</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="width:22px;height:22px;border-radius:50%;background:rgba(55,138,221,.2);border:1px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--blue);flex-shrink:0">6</div>
+        <div class="body-text" style="font-size:12.5px"><b>Code review</b> par un collègue → corrections</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="width:22px;height:22px;border-radius:50%;background:rgba(52,211,153,.2);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--green);flex-shrink:0">✓</div>
+        <div class="body-text" style="font-size:12.5px">Approbation → <b>Merge dans main</b> ✅</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:14px">Vue des branches de l'équipe</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="dbox db-green" style="padding:6px 10px;font-size:11px;min-width:50px">main</div>
+          <div style="height:2px;flex:1;background:var(--green)"></div>
+          <div class="dbox db-green" style="padding:6px 10px;font-size:11px">→ production stable</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-left:30px">
+          <div style="width:20px;height:16px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);border-radius:0 0 0 4px"></div>
+          <div class="dbox db-acc" style="padding:6px 10px;font-size:11px;min-width:120px">Yasmine/feature-contact</div>
+          <div style="height:2px;flex:1;background:var(--accent)"></div>
+          <div style="width:30px;height:2px;background:var(--text3);transform:rotate(-20deg)"></div>
+          <div class="dbox db-green" style="padding:6px 10px;font-size:11px">→ mergé ✅</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-left:30px">
+          <div style="width:20px;height:16px;border-left:2px solid var(--blue);border-bottom:2px solid var(--blue);border-radius:0 0 0 4px"></div>
+          <div class="dbox db-blue" style="padding:6px 10px;font-size:11px;min-width:120px">Ali/feature-auth</div>
+          <div style="height:2px;flex:1;background:var(--blue)"></div>
+          <div class="dbox db-amber" style="padding:6px 10px;font-size:11px">→ PR en review</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-left:30px">
+          <div style="width:20px;height:16px;border-left:2px solid var(--purple);border-bottom:2px solid var(--purple);border-radius:0 0 0 4px"></div>
+          <div class="dbox db-purple" style="padding:6px 10px;font-size:11px;min-width:120px">fix/bug-footer</div>
+          <div style="height:2px;flex:1;background:var(--purple)"></div>
+          <div class="dbox db-purple" style="padding:6px 10px;font-size:11px">→ en cours</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:8px;border-left:2px solid var(--amber)">
+      <div class="label label-amber" style="margin-bottom:4px">Règles d'or en équipe</div>
+      <div class="bullets">
+        <div class="bullet amber">Jamais de push direct sur main</div>
+        <div class="bullet amber">Toujours git pull avant de commencer</div>
+        <div class="bullet amber">1 PR = 1 fonctionnalité (pas de mélange)</div>
+        <div class="bullet amber">Commenter les PR avec bienveillance</div>
+      </div>
+    </div>
+  </div>
+</div>`,
+notes:`Voici le workflow professionnel en équipe, qu'on appelle le Feature Branch Workflow. C'est le standard utilisé dans la grande majorité des équipes de développement dans le monde. Le principe de base est simple : personne ne touche jamais directement à main. Chaque développeur travaille sur sa propre branche et propose son code via des Pull Requests. Voici le cycle complet. Le matin, avant de commencer, vous faites git pull sur main pour vous mettre à jour avec le travail de vos collègues. Vous créez ensuite une branche dédiée à votre tâche. Vous codez et committez régulièrement. Quand votre fonctionnalité est prête, vous poussez votre branche sur GitHub avec git push -u origin suivi du nom de votre branche. Vous ouvrez une Pull Request sur GitHub en décrivant ce que vous avez fait. Un ou plusieurs collègues font la code review : ils lisent votre code, laissent des commentaires, demandent des modifications si nécessaire. Une fois les corrections faites et la PR approuvée, elle est mergée dans main. Les quatre règles d'or : jamais de push direct sur main, toujours faire git pull avant de commencer, une PR ne doit traiter qu'une seule fonctionnalité, et les commentaires de review doivent toujours être constructifs et bienveillants.`},
+
+// ═══════════════════════════════════════════════════════════
+// SLIDE 18 — RÉCAPITULATIF
+// ═══════════════════════════════════════════════════════════
+{title:"Récapitulatif — Tous les concepts clés",subtitle:"Tout ce qu'il faut retenir de Git et GitHub",html:`
+<div class="slide-full scroll-area">
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+    <div class="recap-item" style="border-color:var(--accent)">
+      <div style="font-size:11px;font-weight:600;color:var(--accent);margin-bottom:3px">🔧 Git</div>
+      <div style="font-size:11.5px;color:var(--text2)">Logiciel local de versioning. Gère l'historique en local, sans internet.</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--blue)">
+      <div style="font-size:11px;font-weight:600;color:var(--blue);margin-bottom:3px">🌐 GitHub</div>
+      <div style="font-size:11.5px;color:var(--text2)">Plateforme web d'hébergement de repos. Collaboration, PRs, Actions, Pages.</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--amber)">
+      <div style="font-size:11px;font-weight:600;color:var(--amber);margin-bottom:3px">📁 Repository</div>
+      <div style="font-size:11.5px;color:var(--text2)">Dossier suivi par Git avec un <span style="font-family:monospace;font-size:10px">.git</span> caché. Local ou distant (GitHub).</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--accent)">
+      <div style="font-size:11px;font-weight:600;color:var(--accent);margin-bottom:3px">📝 Working Dir</div>
+      <div style="font-size:11.5px;color:var(--text2)">Zone 1 — tes fichiers modifiés. Pas encore trackés.</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--amber)">
+      <div style="font-size:11px;font-weight:600;color:var(--amber);margin-bottom:3px">📋 Staging Area</div>
+      <div style="font-size:11.5px;color:var(--text2)">Zone 2 — fichiers prêts à commiter. <span style="font-family:monospace;font-size:10px">git add</span></div>
+    </div>
+    <div class="recap-item" style="border-color:var(--green)">
+      <div style="font-size:11px;font-weight:600;color:var(--green);margin-bottom:3px">🗄️ Repository .git</div>
+      <div style="font-size:11.5px;color:var(--text2)">Zone 3 — historique permanent. <span style="font-family:monospace;font-size:10px">git commit</span></div>
+    </div>
+    <div class="recap-item" style="border-color:var(--green)">
+      <div style="font-size:11px;font-weight:600;color:var(--green);margin-bottom:3px">📸 Commit</div>
+      <div style="font-size:11.5px;color:var(--text2)">Snapshot de ton code à un instant précis. Identifiant SHA, message, auteur, date.</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--amber)">
+      <div style="font-size:11px;font-weight:600;color:var(--amber);margin-bottom:3px">🌿 Branche</div>
+      <div style="font-size:11.5px;color:var(--text2)">Ligne de développement indépendante. <span style="font-family:monospace;font-size:10px">git switch -c</span></div>
+    </div>
+    <div class="recap-item" style="border-color:var(--blue)">
+      <div style="font-size:11px;font-weight:600;color:var(--blue);margin-bottom:3px">🔀 Merge</div>
+      <div style="font-size:11.5px;color:var(--text2)">Fusionner une branche dans une autre. Possibles conflits à résoudre.</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--accent)">
+      <div style="font-size:11px;font-weight:600;color:var(--accent);margin-bottom:3px">📤 Push / 📥 Pull</div>
+      <div style="font-size:11.5px;color:var(--text2)">Push = envoyer sur GitHub. Pull = récupérer les modifs distantes.</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--blue)">
+      <div style="font-size:11px;font-weight:600;color:var(--blue);margin-bottom:3px">🍴 Fork</div>
+      <div style="font-size:11.5px;color:var(--text2)">Copie d'un repo dans ton compte GitHub. Base de la contribution open source.</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--green)">
+      <div style="font-size:11px;font-weight:600;color:var(--green);margin-bottom:3px">🔀 Pull Request</div>
+      <div style="font-size:11.5px;color:var(--text2)">Demande de merge avec code review. Standard de toutes les équipes pros.</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--red)">
+      <div style="font-size:11px;font-weight:600;color:var(--red);margin-bottom:3px">🚫 .gitignore</div>
+      <div style="font-size:11.5px;color:var(--text2)">Exclure .env, node_modules, dist… Ne jamais commiter les secrets !</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--amber)">
+      <div style="font-size:11px;font-weight:600;color:var(--amber);margin-bottom:3px">⚡ GitHub Actions</div>
+      <div style="font-size:11.5px;color:var(--text2)">Automatisation CI/CD. Tests, build, déploiement auto à chaque push.</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--purple)">
+      <div style="font-size:11px;font-weight:600;color:var(--purple);margin-bottom:3px">🌍 GitHub Pages</div>
+      <div style="font-size:11.5px;color:var(--text2)">Hébergement gratuit de sites statiques. Parfait pour le portfolio.</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:8px">
+    <div class="label" style="margin-bottom:8px">Commandes fondamentales à mémoriser</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11px">
+      <span class="ci">git init</span> <span style="color:var(--text3)">→</span>
+      <span class="ci">git add .</span> <span style="color:var(--text3)">→</span>
+      <span class="ci">git commit -m</span> <span style="color:var(--text3)">→</span>
+      <span class="ci">git push</span> <span style="color:var(--text3)">→</span>
+      <span class="ci">git pull</span> <span style="color:var(--text3)">|</span>
+      <span class="ci">git switch -c</span> <span style="color:var(--text3)">→</span>
+      <span class="ci">git merge</span> <span style="color:var(--text3)">|</span>
+      <span class="ci">git status</span>
+      <span class="ci">git log --oneline</span>
+      <span class="ci">git clone</span>
+    </div>
+  </div>
+</div>`,
+notes:`Pour conclure, voici le récapitulatif complet de tous les concepts clés. Git est le logiciel local de versioning, GitHub est la plateforme web d'hébergement. Un repository est un dossier suivi par Git avec son dossier point-git caché. Git fonctionne avec 3 zones : le Working Directory pour les fichiers modifiés, la Staging Area pour les fichiers prêts à commiter avec git add, et le Repository pour l'historique permanent avec git commit. Un commit est un snapshot de votre code à un instant précis, avec un identifiant unique, un message, un auteur et une date. Les branches permettent de travailler en parallèle sans risque sur main. Le merge fusionne les branches et peut créer des conflits à résoudre manuellement. Push envoie sur GitHub, pull récupère les modifications. Le fork est une copie d'un repo dans votre compte, base de la contribution open source. La Pull Request est la demande de merge avec code review — c'est le workflow standard de toutes les équipes professionnelles. Le .gitignore protège les données sensibles comme le fichier .env. GitHub Actions automatise les tests et le déploiement. Et GitHub Pages héberge gratuitement votre portfolio. Les commandes à mémoriser absolument : git add, git commit, git push, git pull, git switch, git merge, git status. C'est tout pour cette présentation complète sur Git et GitHub !`}
+
+]; // end slides array
+
+let cur = 0, notesOpen = false;
+
+function render() {
+  document.querySelectorAll('.slide').forEach((el, i) => el.classList.toggle('active', i === cur));
+  document.getElementById('cur-num').textContent = cur + 1;
+  document.getElementById('total-num').textContent = slides.length;
+  document.getElementById('progress-bar').style.width = ((cur + 1) / slides.length * 100) + '%';
+  document.getElementById('dots').innerHTML = slides.map((_, i) =>
+    `<div class="dot ${i === cur ? 'active' : i < cur ? 'done' : ''}" onclick="jump(${i})"></div>`
+  ).join('');
+  document.getElementById('notes-text').textContent = slides[cur].notes;
+  document.getElementById('btn-prev').disabled = cur === 0;
+  document.getElementById('btn-next').textContent = cur === slides.length - 1 ? '↩ Tout revoir' : 'Suivant →';
+}
+
+function buildSlides() {
+  const wrap = document.getElementById('slide-wrap');
+  slides.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'slide' + (i === 0 ? ' active' : '');
+    div.innerHTML = s.title
+      ? `<div class="slide-title">${s.title}</div><div class="slide-subtitle">${s.subtitle || ''}</div>${s.html}`
+      : s.html;
+    wrap.appendChild(div);
+  });
+}
+
+function go(d) {
+  cur = (d === 1 && cur === slides.length - 1) ? 0 : Math.max(0, Math.min(slides.length - 1, cur + d));
+  render();
+}
+function jump(i) { cur = i; render(); }
+function toggleNotes() {
+  notesOpen = !notesOpen;
+  document.getElementById('notes-panel').classList.toggle('open', notesOpen);
+  document.getElementById('notes-toggle').classList.toggle('active', notesOpen);
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); go(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(-1); }
+  if (e.key === 'n' || e.key === 'N') toggleNotes();
+});
+buildSlides(); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,2044 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Docker : De A à Z</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #06090f;
+        --bg2: #0c1220;
+        --bg3: #111827;
+        --bg4: #1e2d42;
+        --accent: #22d3ee;
+        --accent2: #0891b2;
+        --green: #34d399;
+        --amber: #fbbf24;
+        --red: #f87171;
+        --purple: #a78bfa;
+        --text: #f1f5f9;
+        --text2: #94a3b8;
+        --text3: #475569;
+        --border: rgba(255, 255, 255, 0.08);
+        --border2: rgba(255, 255, 255, 0.14);
+        --code-bg: #0f172a;
+        --r: 8px;
+        --r2: 12px;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Outfit", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        user-select: none;
+      }
+
+      /* PROGRESS BAR */
+      #progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent), var(--green));
+        transition: width 0.4s ease;
+        z-index: 100;
+        box-shadow: 0 0 12px var(--accent);
+      }
+
+      /* TOP NAV */
+      #topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 24px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg2);
+        flex-shrink: 0;
+        position: relative;
+        z-index: 10;
+      }
+      #logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #logo-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--accent2), var(--accent));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        font-weight: 700;
+        color: #fff;
+        flex-shrink: 0;
+      }
+      #logo-text {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        letter-spacing: 0.02em;
+      }
+      #logo-sub {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 1px;
+      }
+      #counter {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: var(--text3);
+      }
+      #counter span {
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .notes-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 6px;
+        border: 1px solid var(--border2);
+        background: transparent;
+        color: var(--text2);
+        font-family: "Outfit", sans-serif;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .notes-btn:hover {
+        background: var(--bg4);
+        color: var(--text);
+        border-color: var(--accent);
+      }
+      .notes-btn.active {
+        background: rgba(34, 211, 238, 0.12);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* MAIN AREA */
+      #main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* SLIDE */
+      #slide-wrap {
+        flex: 1;
+        overflow: hidden;
+        position: relative;
+      }
+      .slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 32px 48px 24px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+      }
+      .slide.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      .slide-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 6px;
+        line-height: 1.2;
+      }
+      .slide-title .accent {
+        color: var(--accent);
+      }
+      .slide-subtitle {
+        font-size: 14px;
+        color: var(--text3);
+        margin-bottom: 24px;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+      }
+
+      .slide-body {
+        display: flex;
+        gap: 32px;
+        flex: 1;
+        min-height: 0;
+      }
+      .slide-left {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+      }
+      .slide-right {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+      }
+      .slide-full {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      /* CARDS */
+      .card {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--r2);
+        padding: 16px 20px;
+      }
+      .card-sm {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 12px 16px;
+      }
+      .card-accent {
+        border-color: rgba(34, 211, 238, 0.3);
+      }
+      .card-green {
+        border-color: rgba(52, 211, 153, 0.3);
+      }
+      .card-amber {
+        border-color: rgba(251, 191, 36, 0.3);
+      }
+      .card-red {
+        border-color: rgba(248, 113, 113, 0.3);
+      }
+
+      /* TYPOGRAPHY */
+      .label {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text3);
+        margin-bottom: 8px;
+      }
+      .label-accent {
+        color: var(--accent);
+      }
+      .label-green {
+        color: var(--green);
+      }
+      .title-sm {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+      .body-text {
+        font-size: 13.5px;
+        color: var(--text2);
+        line-height: 1.7;
+      }
+      .body-text b {
+        color: var(--text);
+        font-weight: 500;
+      }
+      .highlight {
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .highlight-green {
+        color: var(--green);
+        font-weight: 500;
+      }
+      .highlight-amber {
+        color: var(--amber);
+        font-weight: 500;
+      }
+
+      /* BULLETS */
+      .bullets {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .bullet {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13.5px;
+        color: var(--text2);
+        line-height: 1.5;
+      }
+      .bullet::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+        margin-top: 6px;
+      }
+      .bullet b {
+        color: var(--text);
+        font-weight: 500;
+      }
+      .bullet.green::before {
+        background: var(--green);
+      }
+      .bullet.amber::before {
+        background: var(--amber);
+      }
+      .bullet.red::before {
+        background: var(--red);
+      }
+
+      /* CODE BLOCKS */
+      .code-block {
+        background: var(--code-bg);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: var(--r);
+        padding: 16px 20px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12.5px;
+        line-height: 2;
+        overflow-x: auto;
+      }
+      .code-line {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .code-kw {
+        color: #22d3ee;
+      }
+      .code-val {
+        color: #a78bfa;
+      }
+      .code-str {
+        color: #34d399;
+      }
+      .code-comment {
+        color: var(--text3);
+        font-size: 11.5px;
+        flex: 1;
+        padding-top: 1px;
+      }
+      .code-inline {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        background: var(--code-bg);
+        border: 1px solid var(--border2);
+        border-radius: 4px;
+        padding: 1px 7px;
+        color: var(--accent);
+      }
+
+      /* DIAGRAMS */
+      .diagram-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px 20px;
+        border-radius: var(--r);
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+        border: 1px solid;
+      }
+      .db-blue {
+        background: rgba(34, 211, 238, 0.1);
+        border-color: rgba(34, 211, 238, 0.4);
+        color: var(--accent);
+      }
+      .db-green {
+        background: rgba(52, 211, 153, 0.1);
+        border-color: rgba(52, 211, 153, 0.4);
+        color: var(--green);
+      }
+      .db-amber {
+        background: rgba(251, 191, 36, 0.1);
+        border-color: rgba(251, 191, 36, 0.4);
+        color: var(--amber);
+      }
+      .db-purple {
+        background: rgba(167, 139, 250, 0.1);
+        border-color: rgba(167, 139, 250, 0.4);
+        color: var(--purple);
+      }
+      .db-gray {
+        background: rgba(148, 163, 184, 0.08);
+        border-color: rgba(148, 163, 184, 0.2);
+        color: var(--text2);
+      }
+      .db-red {
+        background: rgba(248, 113, 113, 0.1);
+        border-color: rgba(248, 113, 113, 0.4);
+        color: var(--red);
+      }
+      .db-sub {
+        font-size: 10px;
+        font-weight: 400;
+        opacity: 0.7;
+        margin-top: 2px;
+      }
+
+      .arrow {
+        display: flex;
+        align-items: center;
+        color: var(--text3);
+        font-size: 18px;
+        padding: 0 4px;
+        flex-shrink: 0;
+      }
+      .arrow-label {
+        font-size: 10px;
+        color: var(--text3);
+        text-align: center;
+        margin-top: 2px;
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .flow-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .flow-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+
+      /* COMPARISON TABLE */
+      .compare-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .compare-cell {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 14px 16px;
+      }
+      .compare-cell.active-border {
+        border-color: rgba(34, 211, 238, 0.4);
+      }
+      .compare-cell.green-border {
+        border-color: rgba(52, 211, 153, 0.4);
+      }
+
+      /* TAG PILLS */
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .pill-blue {
+        background: rgba(34, 211, 238, 0.12);
+        color: var(--accent);
+      }
+      .pill-green {
+        background: rgba(52, 211, 153, 0.12);
+        color: var(--green);
+      }
+      .pill-amber {
+        background: rgba(251, 191, 36, 0.12);
+        color: var(--amber);
+      }
+      .pill-purple {
+        background: rgba(167, 139, 250, 0.12);
+        color: var(--purple);
+      }
+
+      /* COVER SLIDE SPECIAL */
+      .cover-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        text-align: center;
+        gap: 0;
+      }
+      .cover-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, var(--accent2), var(--accent));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 28px;
+        box-shadow: 0 0 40px rgba(34, 211, 238, 0.3);
+      }
+      .cover-title {
+        font-size: 52px;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 12px;
+      }
+      .cover-sub {
+        font-size: 16px;
+        color: var(--text2);
+        max-width: 520px;
+        line-height: 1.6;
+        margin-bottom: 32px;
+      }
+      .cover-tags {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      /* BOTTOM DOTS */
+      #dots {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 12px;
+        flex-shrink: 0;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--text3);
+        transition: all 0.25s;
+        cursor: pointer;
+      }
+      .dot.active {
+        background: var(--accent);
+        width: 22px;
+        border-radius: 4px;
+      }
+      .dot.done {
+        background: var(--text3);
+        opacity: 0.6;
+      }
+
+      /* NOTES PANEL */
+      #notes-panel {
+        background: var(--bg2);
+        border-top: 1px solid var(--border);
+        padding: 0 48px;
+        max-height: 0;
+        overflow: hidden;
+        transition:
+          max-height 0.35s ease,
+          padding 0.35s ease;
+        flex-shrink: 0;
+      }
+      #notes-panel.open {
+        max-height: 200px;
+        padding: 16px 48px 20px;
+      }
+      .notes-label {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #notes-text {
+        font-size: 13.5px;
+        color: var(--text2);
+        line-height: 1.75;
+        overflow-y: auto;
+        max-height: 150px;
+      }
+
+      /* NAV BUTTONS */
+      #nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 24px;
+        border-top: 1px solid var(--border);
+        background: var(--bg2);
+        flex-shrink: 0;
+      }
+      .nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 20px;
+        border-radius: var(--r);
+        border: 1px solid var(--border2);
+        background: transparent;
+        color: var(--text2);
+        font-family: "Outfit", sans-serif;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .nav-btn:hover:not(:disabled) {
+        background: var(--bg4);
+        color: var(--text);
+        border-color: var(--accent);
+      }
+      .nav-btn:disabled {
+        opacity: 0.25;
+        cursor: default;
+      }
+      .nav-btn.primary {
+        background: rgba(34, 211, 238, 0.15);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .nav-btn.primary:hover:not(:disabled) {
+        background: rgba(34, 211, 238, 0.25);
+      }
+      .shortcut {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--text3);
+        opacity: 0.7;
+      }
+
+      /* COVER: no subtitle margin */
+      #slide-0 .slide-subtitle {
+        margin-bottom: 0;
+      }
+
+      /* Scrollable content */
+      .scroll-area {
+        overflow-y: auto;
+        flex: 1;
+        min-height: 0;
+        padding-right: 4px;
+      }
+      .scroll-area::-webkit-scrollbar {
+        width: 4px;
+      }
+      .scroll-area::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .scroll-area::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 2px;
+      }
+
+      /* Grid layouts */
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+
+      /* Recap colors */
+      .recap-item {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 12px 14px;
+        border-left: 3px solid;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="progress-bar"></div>
+
+    <div id="topbar">
+      <div id="logo">
+        <div id="logo-icon">D</div>
+        <div>
+          <div id="logo-text">Docker : De A à Z</div>
+          <div id="logo-sub">Guide complet pour débutants</div>
+        </div>
+      </div>
+      <div id="counter">
+        Slide <span id="cur-num">1</span> / <span id="total-num">15</span>
+      </div>
+      <button class="notes-btn" id="notes-toggle" onclick="toggleNotes()">
+        📝 Notes orales
+      </button>
+    </div>
+
+    <div id="main">
+      <div id="slide-wrap"></div>
+      <div id="dots"></div>
+      <div id="notes-panel">
+        <div class="notes-label">🎙 Script oral — ce que tu dis à l'écran</div>
+        <div id="notes-text"></div>
+      </div>
+    </div>
+
+    <div id="nav">
+      <button class="nav-btn" id="btn-prev" onclick="go(-1)" disabled>
+        ← Précédent
+      </button>
+      <span class="shortcut"
+        >← → pour naviguer &nbsp;|&nbsp; N pour les notes</span
+      >
+      <button class="nav-btn primary" id="btn-next" onclick="go(1)">
+        Suivant →
+      </button>
+    </div>
+
+    <script>
+      const slides = [
+        // ─────────────────── SLIDE 1 : COVER ───────────────────
+        {
+          title: "",
+          html: `
+<div class="cover-container">
+  <div class="cover-icon">D</div>
+  <div class="cover-title">Docker<br><span style="color:var(--accent)">De A à Z</span></div>
+  <div class="cover-sub">Comprendre les containers, images, Dockerfile, Nginx et Ubuntu — de zéro à la maîtrise.</div>
+  <div class="cover-tags">
+    <span class="pill pill-blue">Ubuntu</span>
+    <span class="pill pill-green">Nginx</span>
+    <span class="pill pill-amber">Dockerfile</span>
+    <span class="pill pill-purple">Docker Hub</span>
+    <span class="pill pill-blue">Containers</span>
+    <span class="pill pill-green">Images</span>
+  </div>
+</div>`,
+          notes: `Bonjour ! Aujourd'hui je vais vous présenter Docker, un outil devenu indispensable dans le développement web moderne. On va partir du tout début — du problème que Docker résout — et avancer étape par étape jusqu'aux commandes pratiques du terminal. Je vais aussi vous expliquer ce qu'est Ubuntu et Nginx, car ce sont des bases importantes pour comprendre Docker. À la fin de cette présentation, vous aurez une vision complète et claire de tout l'écosystème Docker.`,
+        },
+
+        // ─────────────────── SLIDE 2 : LE PROBLÈME ───────────────────
+        {
+          title: "Le problème que Docker résout",
+          subtitle: "Pourquoi Docker existe-t-il ?",
+          html: `
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-red">
+      <div class="label" style="color:var(--red)">Le problème classique</div>
+      <div class="title-sm" style="color:var(--red)">« Ça marche chez moi ! »</div>
+      <div class="body-text" style="margin-top:8px">Tu développes ton app sur ton PC. Elle fonctionne. Tu l'envoies à quelqu'un d'autre et… <b>ça plante.</b></div>
+    </div>
+    <div class="bullets" style="margin-top:4px">
+      <div class="bullet red"><b>Versions différentes</b> — Node.js v18 vs v14, Python 3.9 vs 3.11</div>
+      <div class="bullet red"><b>OS différents</b> — Windows, macOS, Ubuntu… comportements différents</div>
+      <div class="bullet red"><b>Librairies manquantes</b> — dépendances non installées chez l'autre</div>
+      <div class="bullet red"><b>Variables d'env</b> — configurations locales non transférées</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label label-accent">La solution Docker</div>
+      <div class="body-text"><b>Emballer</b> l'application avec <b>tout ce dont elle a besoin</b> dans une boîte autonome qui tourne identiquement <span class="highlight-green">partout</span>.</div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card" style="text-align:center">
+      <div class="label" style="margin-bottom:20px">Sans Docker</div>
+      <div style="display:flex;gap:20px;justify-content:center;align-items:flex-start">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+          <div class="diagram-box db-blue" style="width:120px">
+            <div>💻 Ton PC</div>
+            <div class="db-sub">Node v18 · Ubuntu</div>
+          </div>
+          <div style="font-size:22px">✅</div>
+        </div>
+        <div style="display:flex;align-items:center;font-size:24px;color:var(--text3);margin-top:20px">→</div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+          <div class="diagram-box db-gray" style="width:120px">
+            <div>💻 Collègue</div>
+            <div class="db-sub">Node v14 · Windows</div>
+          </div>
+          <div style="font-size:22px">❌</div>
+        </div>
+      </div>
+      <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px">
+        <div class="label label-green" style="margin-bottom:12px">Avec Docker</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <div class="diagram-box db-green" style="padding:8px 12px;font-size:11px">Ton PC ✅</div>
+          <div class="diagram-box db-green" style="padding:8px 12px;font-size:11px">Collègue ✅</div>
+          <div class="diagram-box db-green" style="padding:8px 12px;font-size:11px">AWS ✅</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`,
+          notes: `Avant de parler de Docker lui-même, comprenons pourquoi il a été créé. Imaginez la situation suivante : vous développez une application Node.js sur votre ordinateur avec Node.js version 18. Tout fonctionne parfaitement. Vous envoyez votre code à un collègue par email ou GitHub. Il l'installe sur son ordinateur et... ça plante. Pourquoi ? Parce qu'il a Node.js version 14. Ou parce qu'il est sur Windows alors que vous êtes sur Ubuntu. Ou parce qu'il lui manque une librairie que vous avez installée globalement. C'est ce qu'on appelle le syndrome "ça marche chez moi". Docker résout ce problème en emballant l'application avec absolument tout ce dont elle a besoin dans une boîte autonome. Cette boîte tourne de manière identique sur n'importe quel ordinateur.`,
+        },
+
+        // ─────────────────── SLIDE 3 : OS + UBUNTU ───────────────────
+        {
+          title: "C'est quoi un OS ? C'est quoi Ubuntu ?",
+          subtitle: "Les fondations sur lesquelles Docker s'appuie",
+          html: `
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card">
+      <div class="label label-accent">Système d'exploitation (OS)</div>
+      <div class="body-text">Un OS c'est le <b>logiciel de base</b> qui fait fonctionner un ordinateur. Sans lui, le matériel ne sait rien faire. Il gère la mémoire, les fichiers, les programmes…</div>
+    </div>
+    <div class="grid-3" style="margin-top:4px">
+      <div class="diagram-box db-blue" style="padding:14px 10px">
+        <div>🪟</div>
+        <div style="margin-top:4px">Windows</div>
+        <div class="db-sub">Usage personnel</div>
+      </div>
+      <div class="diagram-box db-gray" style="padding:14px 10px">
+        <div>🍎</div>
+        <div style="margin-top:4px">macOS</div>
+        <div class="db-sub">Usage personnel</div>
+      </div>
+      <div class="diagram-box db-green" style="padding:14px 10px;border-width:2px">
+        <div>🐧</div>
+        <div style="margin-top:4px">Linux</div>
+        <div class="db-sub">Serveurs ← Docker</div>
+      </div>
+    </div>
+    <div class="card card-green" style="margin-top:4px">
+      <div class="label label-green">Pourquoi Ubuntu dans Docker ?</div>
+      <div class="bullets">
+        <div class="bullet green">Ubuntu = distribution Linux gratuite et open source</div>
+        <div class="bullet green">La majorité des serveurs web mondiaux tournent sous Ubuntu</div>
+        <div class="bullet green">Docker l'utilise comme <b>base légère</b> (~30 Mo) sans interface graphique</div>
+        <div class="bullet green">Commandes uniquement en ligne de commande (terminal)</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label">Ubuntu en pratique dans Docker</div>
+      <div class="body-text" style="margin-bottom:12px">Quand tu écris <span class="code-inline">FROM ubuntu</span> dans ton Dockerfile, Docker télécharge Ubuntu <b>sans interface graphique</b>, prêt à recevoir tes installations :</div>
+      <div class="code-block">
+        <div class="code-line">
+          <span class="code-kw">FROM</span>&nbsp;<span class="code-str">ubuntu:22.04</span>
+          <span class="code-comment">← Ubuntu minimal ~30Mo</span>
+        </div>
+        <div class="code-line">
+          <span class="code-kw">RUN</span>&nbsp;<span class="code-val">apt-get update</span>
+          <span class="code-comment">← màj des paquets</span>
+        </div>
+        <div class="code-line">
+          <span class="code-kw">RUN</span>&nbsp;<span class="code-val">apt-get install -y nodejs</span>
+          <span class="code-comment">← installe Node.js</span>
+        </div>
+      </div>
+      <div class="body-text" style="margin-top:12px;padding:10px;background:rgba(52,211,153,.08);border-radius:6px;border-left:2px solid var(--green)">
+        En pratique, tu utilises souvent <span class="code-inline">FROM node:18</span> directement — cette image officielle <b>inclut déjà Ubuntu + Node.js</b>, plus besoin de tout installer manuellement.
+      </div>
+    </div>
+  </div>
+</div>`,
+          notes: `Pour comprendre Docker correctement, il faut d'abord savoir ce qu'est un système d'exploitation. Un OS c'est le logiciel fondamental qui fait fonctionner un ordinateur. Sans lui, le processeur ne sait rien faire. Vous connaissez déjà deux OS : Windows et macOS. Il en existe un troisième très important dans le monde du développement : Linux. Linux est gratuit, open source, et il est utilisé par la grande majorité des serveurs web dans le monde. Ubuntu est la distribution Linux la plus populaire. Contrairement à Windows ou macOS, Ubuntu n'a pas d'interface graphique — on l'utilise uniquement avec des commandes texte dans un terminal. Docker l'utilise comme base car c'est léger, stable, et c'est le standard des serveurs. Quand vous déployez une application sur Render, Heroku ou AWS, elle tourne presque certainement sur Ubuntu.`,
+        },
+
+        // ─────────────────── SLIDE 4 : NGINX ───────────────────
+        {
+          title: "C'est quoi Nginx ?",
+          subtitle: "Le serveur web qui reçoit vos visiteurs",
+          html: `
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card">
+      <div class="label label-accent">Définition</div>
+      <div class="title-sm">Nginx = serveur web</div>
+      <div class="body-text" style="margin-top:8px">Quand un visiteur tape <span class="code-inline">www.monsite.com</span>, son navigateur envoie une <b>requête HTTP</b> vers ton serveur. Un programme doit recevoir cette requête et renvoyer la bonne réponse. C'est le rôle de <b>Nginx</b> (prononcé "Engine-X").</div>
+    </div>
+    <div class="card card-accent" style="margin-top:4px">
+      <div class="label label-accent">Ce que fait Nginx</div>
+      <div class="bullets">
+        <div class="bullet"><b>Reçoit les requêtes HTTP/HTTPS</b> des visiteurs</div>
+        <div class="bullet"><b>Sert les fichiers statiques</b> — HTML, CSS, JS, images</div>
+        <div class="bullet"><b>Fait le lien (proxy)</b> vers ton app Node.js / Python / PHP</div>
+        <div class="bullet"><b>Gère plusieurs sites</b> sur un seul serveur (virtual hosts)</div>
+        <div class="bullet"><b>Sécurise</b> avec SSL/HTTPS</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:20px">Flux d'une requête web avec Nginx</div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+        <div class="diagram-box db-blue" style="width:200px">
+          🌍 Navigateur du visiteur
+          <div class="db-sub">http://monsite.com</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+          <div class="arrow">↓</div>
+          <div style="font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace">requête HTTP</div>
+        </div>
+        <div class="diagram-box db-amber" style="width:200px;border-width:2px">
+          ⚡ Nginx
+          <div class="db-sub">Réceptionniste — port 80/443</div>
+        </div>
+        <div style="display:flex;gap:24px;margin-top:4px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div class="arrow" style="transform:rotate(45deg)">↓</div>
+            <div class="diagram-box db-purple" style="width:130px;font-size:11px">
+              📁 Fichiers statiques
+              <div class="db-sub">HTML / CSS / JS</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div class="arrow" style="transform:rotate(-45deg)">↓</div>
+            <div class="diagram-box db-green" style="width:130px;font-size:11px">
+              ⚙️ App Node.js
+              <div class="db-sub">ton code</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:8px">
+      <div class="body-text" style="font-size:12.5px">💡 <b>Dans Docker</b> — Nginx peut tourner dans son propre container, séparé de ton application.</div>
+    </div>
+  </div>
+</div>`,
+          notes: `Nginx, prononcé "Engine-X", est un serveur web. Mais qu'est-ce que ça veut dire exactement ? Voici ce qui se passe quand quelqu'un visite votre site web : la personne tape votre URL dans son navigateur. Son navigateur envoie une requête HTTP à travers internet jusqu'à votre serveur. Sur ce serveur, il faut un programme pour recevoir cette requête et savoir quoi faire avec elle. C'est exactement le rôle de Nginx. Nginx agit comme un réceptionniste : il accueille le visiteur, regarde ce qu'il cherche, et le dirige au bon endroit. Si le visiteur veut une page HTML, Nginx la renvoie directement. Si le visiteur fait appel à une API de votre application Node.js, Nginx transmet la requête à votre application. Sans Nginx, personne ne pourrait accéder à votre site depuis internet. C'est pour ça qu'on retrouve souvent Nginx dans les containers Docker.`,
+        },
+
+        // ─────────────────── SLIDE 5 : DOCKER VUE D'ENSEMBLE ───────────────────
+        {
+          title: "Docker : la vue d'ensemble",
+          subtitle:
+            "Un outil pour créer des environnements portables et isolés",
+          html: `
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-accent">Définition simple</div>
+      <div class="body-text"><b>Docker</b> est un outil qui crée des <b>containers</b> — des environnements isolés et autonomes qui contiennent une application et tout ce dont elle a besoin pour tourner.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">Un container Docker contient :</div>
+      <div class="bullets">
+        <div class="bullet"><b>Ton code</b> — Node.js, Python, PHP…</div>
+        <div class="bullet"><b>Le runtime</b> — la version exacte de Node/Python/etc.</div>
+        <div class="bullet"><b>Les dépendances</b> — express, mongoose, axios…</div>
+        <div class="bullet"><b>Un mini-OS de base</b> — Ubuntu minimal</div>
+        <div class="bullet"><b>Un serveur si besoin</b> — Nginx par exemple</div>
+      </div>
+    </div>
+    <div class="card card-green" style="margin-top:4px">
+      <div class="label label-green">Les 3 garanties Docker</div>
+      <div class="bullets">
+        <div class="bullet green"><b>Isolation</b> — chaque container est une boîte fermée</div>
+        <div class="bullet green"><b>Portabilité</b> — tourne identiquement partout</div>
+        <div class="bullet green"><b>Reproductibilité</b> — même résultat à chaque fois</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:16px">Le container : une boîte autonome</div>
+      <div style="border:2px solid rgba(52,211,153,.4);border-radius:10px;padding:16px;background:rgba(52,211,153,.06)">
+        <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:12px;text-align:center">📦 Container Docker</div>
+        <div class="grid-2" style="gap:8px">
+          <div class="card-sm" style="text-align:center;padding:10px">
+            <div style="font-size:18px">📝</div>
+            <div style="font-size:12px;font-weight:600;margin-top:4px;color:var(--text)">Ton code</div>
+            <div style="font-size:10px;color:var(--text3)">app.js</div>
+          </div>
+          <div class="card-sm" style="text-align:center;padding:10px">
+            <div style="font-size:18px">🟩</div>
+            <div style="font-size:12px;font-weight:600;margin-top:4px;color:var(--text)">Node.js v18</div>
+            <div style="font-size:10px;color:var(--text3)">runtime exact</div>
+          </div>
+          <div class="card-sm" style="text-align:center;padding:10px">
+            <div style="font-size:18px">🐧</div>
+            <div style="font-size:12px;font-weight:600;margin-top:4px;color:var(--text)">Ubuntu</div>
+            <div style="font-size:10px;color:var(--text3)">mini OS base</div>
+          </div>
+          <div class="card-sm" style="text-align:center;padding:10px">
+            <div style="font-size:18px">⚡</div>
+            <div style="font-size:12px;font-weight:600;margin-top:4px;color:var(--text)">Nginx</div>
+            <div style="font-size:10px;color:var(--text3)">serveur web</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-around;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <div style="text-align:center">
+          <div style="font-size:18px">✅</div>
+          <div style="font-size:11px;color:var(--text2)">Ton PC</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:18px">✅</div>
+          <div style="font-size:11px;color:var(--text2)">PC collègue</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:18px">✅</div>
+          <div style="font-size:11px;color:var(--text2)">Serveur AWS</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:18px">✅</div>
+          <div style="font-size:11px;color:var(--text2)">Render/Heroku</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`,
+          notes: `Maintenant que vous comprenez le problème et les technologies de base, parlons de Docker lui-même. Docker est un outil qui crée ce qu'on appelle des "containers". Un container, c'est une boîte autonome et isolée qui contient votre application avec tout ce dont elle a besoin : votre code, la bonne version de Node.js, toutes les dépendances, Ubuntu comme mini-système d'exploitation, et même Nginx si votre application en a besoin. Cette boîte est complètement fermée sur elle-même. Elle n'a pas besoin de quoi que ce soit d'autre sur la machine hôte. Et grâce à ça, elle tourne de manière identique partout : sur votre laptop Windows, sur le Mac de votre collègue, sur un serveur Ubuntu d'Amazon AWS, sur Render ou Heroku. Docker offre trois garanties fondamentales : l'isolation, la portabilité, et la reproductibilité.`,
+        },
+
+        // ─────────────────── SLIDE 6 : L'IMAGE ───────────────────
+        {
+          title: "L'Image Docker",
+          subtitle: "Le modèle figé — le moule de votre application",
+          html: `
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-accent">Définition</div>
+      <div class="title-sm">Une image = un modèle figé et immuable</div>
+      <div class="body-text" style="margin-top:8px">C'est une <b>photo de votre environnement complet</b> : OS + runtime + librairies + code. Elle ne tourne pas, elle n'exécute rien. C'est un fichier statique stocké sur votre disque.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">Propriétés d'une image</div>
+      <div class="bullets">
+        <div class="bullet"><b>Immuable</b> — une fois créée, elle ne change jamais</div>
+        <div class="bullet"><b>Partageable</b> — s'envoie, se copie, se stocke</div>
+        <div class="bullet"><b>En couches</b> — construite layer par layer (millefeuille)</div>
+        <div class="bullet"><b>Nommée</b> — ex: <span class="code-inline">mon-app:v1</span></div>
+        <div class="bullet"><b>Réutilisable</b> — peut lancer N containers</div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:4px;border-left:2px solid var(--amber)">
+      <div class="body-text" style="font-size:12.5px"><b>Analogie :</b> L'image, c'est le <span class="highlight-amber">moule à gâteau</span>. Il définit la forme exacte du résultat. Il ne se mange pas. Avec un seul moule, tu peux faire autant de gâteaux que tu veux.</div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label">Structure en couches d'une image</div>
+      <div style="display:flex;flex-direction:column;gap:4px;margin-top:8px">
+        <div style="background:rgba(34,211,238,.15);border:1px solid rgba(34,211,238,.3);border-radius:6px;padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:var(--accent)">
+          Layer 5 — COPY ton code
+        </div>
+        <div style="background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.25);border-radius:6px;padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:var(--accent)">
+          Layer 4 — RUN npm install
+        </div>
+        <div style="background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.3);border-radius:6px;padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:var(--purple)">
+          Layer 3 — WORKDIR /app
+        </div>
+        <div style="background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);border-radius:6px;padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:var(--green)">
+          Layer 2 — Node.js v18
+        </div>
+        <div style="background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.2);border-radius:6px;padding:10px 14px;text-align:center;font-size:12px;font-weight:500;color:var(--green)">
+          Layer 1 — Ubuntu 22.04 (base)
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:11.5px;color:var(--text3);text-align:center">
+        Chaque couche est cachée — si tu modifies ton code,<br>seules les couches 4 et 5 sont reconstruites ⚡
+      </div>
+    </div>
+  </div>
+</div>`,
+          notes: `Une image Docker, c'est un modèle figé et immuable. Pensez à une photo prise à un instant précis : elle capture exactement l'état de votre environnement complet. L'image ne s'exécute pas, elle ne fait rien toute seule. C'est juste un fichier stocké sur votre disque qui contient Ubuntu, Node.js, vos dépendances, et votre code. Une image est immuable — une fois créée, elle ne change jamais. Elle est partageable — vous pouvez l'envoyer sur Docker Hub pour que d'autres l'utilisent. Elle est construite en couches, comme un millefeuille. Chaque instruction du Dockerfile crée une nouvelle couche. Ça c'est très intelligent car si vous modifiez seulement votre code, Docker ne reconstruit que les dernières couches — pas tout depuis le début. C'est beaucoup plus rapide. L'analogie parfaite : l'image c'est le moule à gâteau. Il définit la forme exacte. Avec un seul moule, vous pouvez faire autant de gâteaux que vous voulez.`,
+        },
+
+        // ─────────────────── SLIDE 7 : LE CONTAINER ───────────────────
+        {
+          title: "Le Container Docker",
+          subtitle: "L'instance vivante — le gâteau sorti du moule",
+          html: `
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-green">
+      <div class="label label-green">Définition</div>
+      <div class="title-sm">Un container = une image démarrée</div>
+      <div class="body-text" style="margin-top:8px">C'est l'instance <b>réelle et vivante</b> qui s'exécute en mémoire. Il consomme du CPU, répond aux requêtes, lit et écrit des données.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">Propriétés d'un container</div>
+      <div class="bullets">
+        <div class="bullet green"><b>Actif</b> — un processus réel qui tourne</div>
+        <div class="bullet green"><b>Isolé</b> — n'affecte pas le reste de la machine</div>
+        <div class="bullet green"><b>Éphémère</b> — peut être arrêté, supprimé, recréé</div>
+        <div class="bullet green"><b>Multiple</b> — 1 image → N containers simultanés</div>
+        <div class="bullet green"><b>Indépendants</b> — si l'un plante, les autres continuent</div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:4px;border-left:2px solid var(--green)">
+      <div class="body-text" style="font-size:12.5px"><b>Analogie :</b> Le container c'est le <span class="highlight-green">gâteau</span>. Tu peux en faire 10 avec le même moule (image). Manger l'un ne touche pas aux autres.</div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:16px">1 image → plusieurs containers</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div class="diagram-box db-blue" style="width:200px">
+          🖼 Image <code style="font-size:10px">mon-app:v1</code>
+          <div class="db-sub">modèle figé sur le disque</div>
+        </div>
+        <div style="display:flex;gap:24px;position:relative">
+          <div style="position:absolute;left:50%;top:-8px;width:1px;height:16px;background:var(--text3)"></div>
+          <div style="display:flex;gap:24px;margin-top:8px">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+              <div style="width:1px;height:14px;background:var(--text3)"></div>
+              <div class="diagram-box db-green" style="width:120px">
+                📦 Container 1
+                <div class="db-sub">port 3000 · actif</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+              <div style="width:1px;height:14px;background:var(--text3)"></div>
+              <div class="diagram-box db-green" style="width:120px">
+                📦 Container 2
+                <div class="db-sub">port 3001 · actif</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+              <div style="width:1px;height:14px;background:var(--text3)"></div>
+              <div class="diagram-box db-gray" style="width:120px">
+                📦 Container 3
+                <div class="db-sub">arrêté</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:16px;padding:10px;background:rgba(34,211,238,.08);border-radius:6px;font-size:12px;color:var(--text2);text-align:center">
+        <b style="color:var(--accent)">Commande de base :</b><br>
+        <code style="font-family:'JetBrains Mono',monospace;color:var(--green);font-size:11.5px">docker run -p 3000:3000 mon-app:v1</code>
+      </div>
+    </div>
+  </div>
+</div>`,
+          notes: `Un container Docker, c'est une image qu'on a "allumée". C'est l'instance réelle et vivante qui s'exécute en mémoire sur votre machine. Elle consomme du CPU, répond aux requêtes HTTP, lit et écrit des données. La relation entre une image et un container est exactement celle d'un moule et d'un gâteau : avec un seul moule, vous pouvez faire autant de gâteaux que vous voulez. Vous pouvez lancer 5 containers depuis la même image en même temps, chacun sur un port différent. Chaque container est totalement isolé des autres : si l'un plante, les autres continuent de tourner normalement. Un container est aussi éphémère : vous pouvez l'arrêter, le supprimer, et en recréer un nouveau propre en quelques secondes. Pour démarrer un container depuis une image, vous utilisez la commande docker run.`,
+        },
+
+        // ─────────────────── SLIDE 8 : IMAGE VS CONTAINER ───────────────────
+        {
+          title: "Image vs Container — La distinction clé",
+          subtitle: "La confusion la plus fréquente chez les débutants",
+          html: `
+<div class="slide-body">
+  <div class="slide-full">
+    <div class="compare-grid">
+      <div class="compare-cell active-border">
+        <div class="label label-accent" style="margin-bottom:12px">🖼 IMAGE</div>
+        <div class="bullets">
+          <div class="bullet"><b>Modèle figé</b> — ne change jamais</div>
+          <div class="bullet"><b>Fichier statique</b> sur le disque</div>
+          <div class="bullet"><b>Ne tourne pas</b> — ne consomme pas de CPU</div>
+          <div class="bullet"><b>Créée avec</b> <span class="code-inline">docker build</span></div>
+          <div class="bullet"><b>Stockée</b> localement ou sur Docker Hub</div>
+          <div class="bullet"><b>Partageable</b> — envoyable, copiable</div>
+        </div>
+        <div style="margin-top:12px;padding:8px;background:rgba(34,211,238,.08);border-radius:6px;font-size:12px;color:var(--text2)">
+          Analogie : le <b style="color:var(--accent)">moule</b>, la <b style="color:var(--accent)">recette de cuisine</b>, le <b style="color:var(--accent)">scénario de film</b>
+        </div>
+      </div>
+      <div class="compare-cell green-border">
+        <div class="label label-green" style="margin-bottom:12px">📦 CONTAINER</div>
+        <div class="bullets">
+          <div class="bullet green"><b>Instance vivante</b> — s'exécute en mémoire</div>
+          <div class="bullet green"><b>Processus actif</b> — consomme CPU et RAM</div>
+          <div class="bullet green"><b>Tourne</b> — répond aux requêtes</div>
+          <div class="bullet green"><b>Créé avec</b> <span class="code-inline">docker run</span></div>
+          <div class="bullet green"><b>Éphémère</b> — peut être stoppé / supprimé</div>
+          <div class="bullet green"><b>Multiple</b> — N containers depuis 1 image</div>
+        </div>
+        <div style="margin-top:12px;padding:8px;background:rgba(52,211,153,.08);border-radius:6px;font-size:12px;color:var(--text2)">
+          Analogie : le <b style="color:var(--green)">gâteau</b>, le <b style="color:var(--green)">plat cuisiné</b>, le <b style="color:var(--green)">film en projection</b>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center">
+        <div class="diagram-box db-blue" style="padding:10px 20px">🖼 Image</div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+          <div style="font-size:22px;color:var(--text3)">→</div>
+          <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--accent)">docker run</div>
+        </div>
+        <div class="diagram-box db-green" style="padding:10px 20px">📦 Container</div>
+        <div style="color:var(--text3);font-size:20px;margin:0 8px">|</div>
+        <div class="diagram-box db-blue" style="padding:10px 20px">📝 Dockerfile</div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+          <div style="font-size:22px;color:var(--text3)">→</div>
+          <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--accent)">docker build</div>
+        </div>
+        <div class="diagram-box db-blue" style="padding:10px 20px">🖼 Image</div>
+      </div>
+    </div>
+  </div>
+</div>`,
+          notes: `Voici la distinction la plus importante à maîtriser dans Docker — c'est aussi la source de confusion numéro un chez les débutants. L'image, c'est un modèle figé et immuable. Elle ne tourne pas, elle ne fait rien par elle-même. C'est un fichier statique stocké sur votre disque. Elle se crée avec la commande docker build. Le container, c'est une image qu'on a démarrée. C'est une instance vivante qui s'exécute en mémoire, consomme du CPU et de la RAM, répond aux requêtes. Il se crée avec docker run. Pour mémoriser la différence, utilisez l'analogie du gâteau : l'image c'est le moule, le container c'est le gâteau. Ou encore : l'image c'est le scénario du film, le container c'est la projection en cours. Une image peut donner naissance à autant de containers que vous voulez.`,
+        },
+
+        // ─────────────────── SLIDE 9 : DOCKERFILE ───────────────────
+        {
+          title: "Le Dockerfile",
+          subtitle: "La recette — les instructions pour construire votre image",
+          html: `
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-accent">Définition</div>
+      <div class="body-text">Le <b>Dockerfile</b> est un fichier texte que <b>tu crées toi-même</b> à la racine de ton projet. Il contient les instructions, ligne par ligne, pour construire ton image Docker.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">Instructions essentielles</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+        <div class="card-sm"><span class="code-inline" style="color:var(--accent)">FROM</span> <span style="font-size:12px;color:var(--text2);margin-left:8px">Image de base à utiliser (toujours en 1er)</span></div>
+        <div class="card-sm"><span class="code-inline" style="color:var(--accent)">WORKDIR</span> <span style="font-size:12px;color:var(--text2);margin-left:8px">Créer et entrer dans un dossier de travail</span></div>
+        <div class="card-sm"><span class="code-inline" style="color:var(--accent)">COPY</span> <span style="font-size:12px;color:var(--text2);margin-left:8px">Copier des fichiers dans l'image</span></div>
+        <div class="card-sm"><span class="code-inline" style="color:var(--accent)">RUN</span> <span style="font-size:12px;color:var(--text2);margin-left:8px">Exécuter une commande (pendant le build)</span></div>
+        <div class="card-sm"><span class="code-inline" style="color:var(--accent)">EXPOSE</span> <span style="font-size:12px;color:var(--text2);margin-left:8px">Déclarer le port d'écoute du container</span></div>
+        <div class="card-sm"><span class="code-inline" style="color:var(--accent)">CMD</span> <span style="font-size:12px;color:var(--text2);margin-left:8px">Commande lancée au démarrage du container</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:12px">Exemple complet — app Node.js</div>
+      <div class="code-block">
+        <div class="code-line">
+          <span class="code-kw">FROM</span>&nbsp;<span class="code-str">node:18</span>
+          <span class="code-comment">← Ubuntu + Node 18 inclus</span>
+        </div>
+        <div class="code-line" style="margin-top:4px">
+          <span class="code-kw">WORKDIR</span>&nbsp;<span class="code-val">/app</span>
+          <span class="code-comment">← crée /app dans le container</span>
+        </div>
+        <div class="code-line" style="margin-top:4px">
+          <span class="code-kw">COPY</span>&nbsp;<span class="code-val">package*.json</span>&nbsp;.
+          <span class="code-comment">← copie package.json d'abord</span>
+        </div>
+        <div class="code-line" style="margin-top:4px">
+          <span class="code-kw">RUN</span>&nbsp;<span class="code-val">npm install</span>
+          <span class="code-comment">← installe les dépendances</span>
+        </div>
+        <div class="code-line" style="margin-top:4px">
+          <span class="code-kw">COPY</span>&nbsp;<span class="code-val">.</span>&nbsp;.
+          <span class="code-comment">← copie tout le reste du code</span>
+        </div>
+        <div class="code-line" style="margin-top:4px">
+          <span class="code-kw">EXPOSE</span>&nbsp;<span class="code-str">3000</span>
+          <span class="code-comment">← port d'écoute de l'app</span>
+        </div>
+        <div class="code-line" style="margin-top:4px">
+          <span class="code-kw">CMD</span>&nbsp;<span class="code-val">["node", "app.js"]</span>
+          <span class="code-comment">← démarré à chaque docker run</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:8px;border-left:2px solid var(--amber)">
+      <div class="body-text" style="font-size:12.5px">💡 <b>Important :</b> On copie <code style="font-family:monospace;color:var(--accent)">package.json</code> avant le reste du code. Ainsi, si tu modifies seulement ton code, Docker ne réinstalle pas les dépendances — il réutilise le cache !</div>
+    </div>
+  </div>
+</div>`,
+          notes: `Le Dockerfile est un simple fichier texte que vous créez à la racine de votre projet. Pas d'extension particulière, le nom est littéralement "Dockerfile". Il contient les instructions pour construire votre image, dans l'ordre, ligne par ligne. La première instruction est toujours FROM — elle déclare l'image de base sur laquelle vous construisez. En utilisant FROM node:18, vous partez d'une image qui contient déjà Ubuntu et Node.js version 18, ce qui vous évite de tout installer manuellement. WORKDIR crée un dossier de travail et vous y positionne — c'est là que votre code vivra dans le container. COPY copie des fichiers depuis votre machine vers l'image. RUN exécute une commande au moment de la construction — par exemple npm install pour installer vos dépendances. EXPOSE déclare le port que votre application utilise. Et enfin CMD définit la commande qui sera lancée à chaque fois qu'un container est démarré depuis cette image. Il y a une astuce importante : on copie le package.json AVANT de copier le reste du code, comme ça si on modifie seulement notre code, Docker réutilise le cache du npm install et ne le refait pas.`,
+        },
+
+        // ─────────────────── SLIDE 10 : DOCKER BUILD ───────────────────
+        {
+          title: "docker build — Construire une image",
+          subtitle: "Transformer le Dockerfile en image utilisable",
+          html: `
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-accent">La commande</div>
+      <div class="code-block" style="margin-top:4px;font-size:14px">
+        <span class="code-kw">docker build</span> <span class="code-val">-t mon-app:v1</span> <span class="code-str">.</span>
+      </div>
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;gap:8px;align-items:flex-start">
+          <span class="pill pill-blue" style="flex-shrink:0">-t</span>
+          <span style="font-size:12.5px;color:var(--text2)">Tag (nom) de l'image — <b>mon-app</b> est le nom, <b>v1</b> la version</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-start">
+          <span class="pill pill-green" style="flex-shrink:0">.</span>
+          <span style="font-size:12.5px;color:var(--text2)">Le point = répertoire courant (là où se trouve le Dockerfile)</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">Ce qui se passe pendant le build</div>
+      <div class="bullets">
+        <div class="bullet">Docker lit le Dockerfile <b>ligne par ligne</b></div>
+        <div class="bullet">Chaque instruction crée une <b>nouvelle couche (layer)</b></div>
+        <div class="bullet">Les couches sont <b>mises en cache</b> — rebuild ultra rapide si rien n'a changé</div>
+        <div class="bullet">Si tu modifies le code, seules <b>les couches après COPY</b> sont refaites</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:12px">Visualiser le processus de build</div>
+      <div style="display:flex;gap:16px;align-items:center">
+        <div style="display:flex;flex-direction:column;gap:6px;flex:1">
+          <div class="diagram-box db-gray" style="padding:8px;font-size:11px;text-align:left">
+            📄 Dockerfile<br>
+            <span style="color:var(--text3);font-size:10px">+ ton code</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+          <div style="font-size:20px;color:var(--text3)">→</div>
+          <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--accent)">docker build</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+          <div style="background:rgba(34,211,238,.2);border:1px solid rgba(34,211,238,.4);border-radius:4px;padding:5px 10px;font-size:10px;font-weight:600;color:var(--accent);text-align:center">Layer 5 — ton code</div>
+          <div style="background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.3);border-radius:4px;padding:5px 10px;font-size:10px;font-weight:600;color:var(--accent);text-align:center">Layer 4 — npm install</div>
+          <div style="background:rgba(167,139,250,.16);border:1px solid rgba(167,139,250,.3);border-radius:4px;padding:5px 10px;font-size:10px;font-weight:600;color:var(--purple);text-align:center">Layer 3 — WORKDIR</div>
+          <div style="background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.3);border-radius:4px;padding:5px 10px;font-size:10px;font-weight:600;color:var(--green);text-align:center">Layer 2 — Node.js</div>
+          <div style="background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.2);border-radius:4px;padding:5px 10px;font-size:10px;font-weight:500;color:var(--green);text-align:center">Layer 1 — Ubuntu</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+          <div style="font-size:20px;color:var(--text3)">→</div>
+          <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--green)">image prête</div>
+        </div>
+        <div class="diagram-box db-blue" style="flex:0.8;padding:10px;font-size:11px">
+          🖼 mon-app:v1
+          <div class="db-sub">image créée</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--text3)">
+        Commandes utiles après le build :
+      </div>
+      <div class="code-block" style="margin-top:6px;line-height:1.8">
+        <div><span class="code-kw">docker images</span> <span class="code-comment">← voir toutes tes images</span></div>
+        <div><span class="code-kw">docker rmi</span> <span class="code-val">mon-app:v1</span> <span class="code-comment">← supprimer une image</span></div>
+      </div>
+    </div>
+  </div>
+</div>`,
+          notes: `Une fois votre Dockerfile écrit, vous tapez la commande docker build pour créer votre image. La syntaxe est : docker build, tiret-t pour tag suivi du nom deux-points version, et le point pour indiquer que le Dockerfile est dans le répertoire courant. Docker va lire chaque ligne du Dockerfile dans l'ordre. Chaque instruction crée une couche. Ces couches sont intelligemment mises en cache. Si vous relancez le build sans avoir changé votre code, Docker récupère toutes les couches du cache et le build est quasi-instantané. Si vous modifiez votre code, Docker refait uniquement les couches à partir de l'instruction COPY qui copie votre code. C'est pour ça qu'on copie le package.json séparément du reste du code : si on ne touche pas aux dépendances, Docker réutilise le cache du npm install. Une fois l'image créée, vous pouvez la voir avec la commande docker images.`,
+        },
+
+        // ─────────────────── SLIDE 11 : DOCKER HUB ───────────────────
+        {
+          title: "Docker Hub",
+          subtitle:
+            "La bibliothèque publique d'images — comme GitHub pour les images",
+          html: `
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-accent">C'est quoi Docker Hub ?</div>
+      <div class="body-text">Un <b>registre public</b> en ligne où des milliers d'images Docker sont disponibles. Les images officielles sont maintenues par les équipes des projets eux-mêmes.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">Comment l'utiliser</div>
+      <div class="code-block" style="line-height:2">
+        <div><span class="code-comment"># Télécharger une image</span></div>
+        <div><span class="code-kw">docker pull</span> <span class="code-str">nginx</span></div>
+        <div><span class="code-kw">docker pull</span> <span class="code-str">ubuntu:22.04</span></div>
+        <div><span class="code-kw">docker pull</span> <span class="code-str">node:18</span></div>
+        <div style="margin-top:6px"><span class="code-comment"># Dans le Dockerfile</span></div>
+        <div><span class="code-kw">FROM</span> <span class="code-str">node:18</span> <span class="code-comment">← téléchargé auto</span></div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:4px;border-left:2px solid var(--amber)">
+      <div class="body-text" style="font-size:12.5px">💡 Quand tu fais <code class="code-inline">FROM node:18</code>, Docker va automatiquement chercher et télécharger cette image sur Docker Hub si elle n'est pas déjà en local.</div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:12px">Images officielles indispensables</div>
+      <div class="grid-2" style="gap:8px">
+        <div class="card-sm" style="border-color:rgba(52,211,153,.3)">
+          <div class="label label-green">ubuntu</div>
+          <div style="font-size:12px;color:var(--text2)">Linux de base (~30Mo)<br>Base de tout</div>
+          <div class="code-inline" style="display:block;margin-top:4px;font-size:10px">FROM ubuntu:22.04</div>
+        </div>
+        <div class="card-sm" style="border-color:rgba(34,211,238,.3)">
+          <div class="label label-accent">node</div>
+          <div style="font-size:12px;color:var(--text2)">Node.js + npm<br>Ubuntu inclus</div>
+          <div class="code-inline" style="display:block;margin-top:4px;font-size:10px">FROM node:18</div>
+        </div>
+        <div class="card-sm" style="border-color:rgba(251,191,36,.3)">
+          <div class="label" style="color:var(--amber)">nginx</div>
+          <div style="font-size:12px;color:var(--text2)">Serveur web Nginx<br>Prêt à l'emploi</div>
+          <div class="code-inline" style="display:block;margin-top:4px;font-size:10px">FROM nginx:alpine</div>
+        </div>
+        <div class="card-sm" style="border-color:rgba(167,139,250,.3)">
+          <div class="label" style="color:var(--purple)">mysql / mongo</div>
+          <div style="font-size:12px;color:var(--text2)">Bases de données<br>Prêtes en 1 cmd</div>
+          <div class="code-inline" style="display:block;margin-top:4px;font-size:10px">FROM mongo:latest</div>
+        </div>
+        <div class="card-sm" style="border-color:rgba(34,211,238,.3)">
+          <div class="label label-accent">python</div>
+          <div style="font-size:12px;color:var(--text2)">Python 3.x<br>pip inclus</div>
+          <div class="code-inline" style="display:block;margin-top:4px;font-size:10px">FROM python:3.11</div>
+        </div>
+        <div class="card-sm" style="border-color:rgba(52,211,153,.3)">
+          <div class="label label-green">php</div>
+          <div style="font-size:12px;color:var(--text2)">PHP + Apache<br>Déploiement facile</div>
+          <div class="code-inline" style="display:block;margin-top:4px;font-size:10px">FROM php:8.2-apache</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`,
+          notes: `Docker Hub, c'est comme GitHub mais pour les images Docker. C'est un registre public en ligne où vous pouvez trouver des milliers d'images prêtes à l'emploi. Les images officielles sont maintenues directement par les équipes des projets : Ubuntu par Canonical, Nginx par l'équipe Nginx, Node.js par la fondation Node.js. Pour télécharger une image, vous tapez docker pull suivi du nom de l'image. Vous pouvez aussi spécifier la version avec un deux-points, comme docker pull node:18. Les images ont des "tags" qui correspondent aux versions. Les grandes familles d'images officielles que vous utiliserez en permanence sont : ubuntu pour la base Linux, node pour les applications Node.js, nginx pour le serveur web, mysql et mongo pour les bases de données, et python pour les scripts Python. En pratique, vous n'avez pas toujours besoin de faire docker pull manuellement — quand vous écrivez FROM dans votre Dockerfile, Docker télécharge automatiquement l'image depuis Docker Hub si elle n'est pas déjà sur votre machine.`,
+        },
+
+        // ─────────────────── SLIDE 12 : COMMANDES TERMINAL ───────────────────
+        {
+          title: "Les commandes essentielles du terminal",
+          subtitle:
+            "Tout ce qu'il faut pour gérer images et containers au quotidien",
+          html: `
+<div class="slide-full scroll-area">
+  <div class="grid-2" style="gap:10px">
+    <div class="card">
+      <div class="label label-accent" style="margin-bottom:10px">📥 Récupérer des images</div>
+      <div class="code-block" style="line-height:2">
+        <div><span class="code-kw">docker pull</span> <span class="code-str">node:18</span></div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Télécharge une image depuis Docker Hub</div>
+        <div><span class="code-kw">docker images</span></div>
+        <div style="font-size:11px;color:var(--text3)">Liste toutes les images en local</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label label-accent" style="margin-bottom:10px">🔨 Construire</div>
+      <div class="code-block" style="line-height:2">
+        <div><span class="code-kw">docker build</span> <span class="code-val">-t mon-app:v1</span> <span class="code-str">.</span></div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Construire une image depuis le Dockerfile</div>
+        <div><span class="code-kw">docker rmi</span> <span class="code-val">mon-app:v1</span></div>
+        <div style="font-size:11px;color:var(--text3)">Supprimer une image</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label label-green" style="margin-bottom:10px">▶️ Lancer des containers</div>
+      <div class="code-block" style="line-height:2">
+        <div><span class="code-kw">docker run</span> <span class="code-val">mon-app:v1</span></div>
+        <div style="font-size:11px;color:var(--text3)">Lance un container</div>
+        <div><span class="code-kw">docker run</span> <span class="code-val">-p 3000:3000</span> <span class="code-str">mon-app:v1</span></div>
+        <div style="font-size:11px;color:var(--text3)">-p : mappe port local → port container</div>
+        <div><span class="code-kw">docker run</span> <span class="code-val">-d -p 80:80</span> <span class="code-str">nginx</span></div>
+        <div style="font-size:11px;color:var(--text3)">-d : détaché (arrière-plan, sans bloquer le terminal)</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label label-green" style="margin-bottom:10px">📋 Voir les containers</div>
+      <div class="code-block" style="line-height:2">
+        <div><span class="code-kw">docker ps</span></div>
+        <div style="font-size:11px;color:var(--text3)">Containers en cours d'exécution</div>
+        <div><span class="code-kw">docker ps -a</span></div>
+        <div style="font-size:11px;color:var(--text3)">TOUS les containers (actifs + arrêtés)</div>
+        <div><span class="code-kw">docker logs</span> <span class="code-val">&lt;id&gt;</span></div>
+        <div style="font-size:11px;color:var(--text3)">Voir les logs d'un container</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label" style="color:var(--red);margin-bottom:10px">⏹️ Arrêter / Supprimer</div>
+      <div class="code-block" style="line-height:2">
+        <div><span class="code-kw" style="color:var(--red)">docker stop</span> <span class="code-val">&lt;id&gt;</span></div>
+        <div style="font-size:11px;color:var(--text3)">Arrête proprement un container</div>
+        <div><span class="code-kw" style="color:var(--red)">docker rm</span> <span class="code-val">&lt;id&gt;</span></div>
+        <div style="font-size:11px;color:var(--text3)">Supprime un container arrêté</div>
+        <div><span class="code-kw" style="color:var(--red)">docker rm -f</span> <span class="code-val">&lt;id&gt;</span></div>
+        <div style="font-size:11px;color:var(--text3)">Force l'arrêt + suppression</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label" style="color:var(--purple);margin-bottom:10px">🔍 Inspecter / Entrer</div>
+      <div class="code-block" style="line-height:2">
+        <div><span class="code-kw" style="color:var(--purple)">docker exec -it</span> <span class="code-val">&lt;id&gt; bash</span></div>
+        <div style="font-size:11px;color:var(--text3)">Entrer dans un container (comme SSH)</div>
+        <div><span class="code-kw" style="color:var(--purple)">docker inspect</span> <span class="code-val">&lt;id&gt;</span></div>
+        <div style="font-size:11px;color:var(--text3)">Infos détaillées d'un container</div>
+      </div>
+    </div>
+  </div>
+</div>`,
+          notes: `Voici toutes les commandes Docker que vous utiliserez au quotidien. Je les organise par catégorie. D'abord les commandes pour les images : docker pull pour télécharger une image, et docker images pour lister celles en local. Pour construire : docker build avec le flag -t pour nommer votre image. Pour lancer des containers : docker run est la commande de base. Vous lui ajoutez -p pour mapper les ports — par exemple -p 3000:3000 signifie que le port 3000 de votre machine locale redirige vers le port 3000 du container. Le flag -d lance le container en arrière-plan, ce qui libère votre terminal. Pour surveiller vos containers : docker ps pour voir ceux qui tournent, docker ps -a pour voir tous les containers y compris ceux arrêtés, et docker logs pour voir les messages de sortie d'un container. Pour arrêter et supprimer : docker stop pour arrêter proprement, docker rm pour supprimer. Et enfin docker exec -it pour entrer dans un container en cours d'exécution comme si vous faisiez du SSH.`,
+        },
+
+        // ─────────────────── SLIDE 13 : DOCKER DESKTOP ───────────────────
+        {
+          title: "Docker Desktop",
+          subtitle: "L'interface graphique pour gérer Docker visuellement",
+          html: `
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-accent">C'est quoi Docker Desktop ?</div>
+      <div class="body-text">Une application graphique (GUI) installée sur ton PC qui te permet de <b>visualiser et gérer</b> tous tes containers et images sans taper de commandes.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">Ce qu'on trouve dans Docker Desktop</div>
+      <div class="bullets">
+        <div class="bullet"><b>Onglet Containers</b> — voir tous les containers, démarrer/arrêter en 1 clic</div>
+        <div class="bullet"><b>Onglet Images</b> — voir et gérer tes images locales</div>
+        <div class="bullet"><b>Logs en temps réel</b> — voir les messages de ton app</div>
+        <div class="bullet"><b>Stats</b> — CPU, mémoire consommée par container</div>
+        <div class="bullet"><b>Terminal intégré</b> — accéder au container en 1 clic</div>
+        <div class="bullet"><b>Docker Compose</b> — gérer plusieurs containers ensemble</div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:4px;border-left:2px solid var(--amber)">
+      <div class="body-text" style="font-size:12.5px">💡 C'est comme <b>GitHub Desktop</b> pour Git. Pratique pour visualiser, mais les commandes terminal restent la base solide à maîtriser.</div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:12px">Aperçu de l'interface Docker Desktop</div>
+      <div style="background:#1a1a2e;border-radius:8px;border:1px solid rgba(255,255,255,.1);overflow:hidden">
+        <!-- Fake window header -->
+        <div style="background:#16213e;padding:8px 12px;display:flex;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.08)">
+          <div style="width:10px;height:10px;border-radius:50%;background:#e74c3c"></div>
+          <div style="width:10px;height:10px;border-radius:50%;background:#f39c12"></div>
+          <div style="width:10px;height:10px;border-radius:50%;background:#27ae60"></div>
+          <span style="margin-left:8px;font-size:11px;color:rgba(255,255,255,.5)">Docker Desktop</span>
+        </div>
+        <!-- Fake sidebar + content -->
+        <div style="display:flex;min-height:160px">
+          <div style="width:130px;background:#0f3460;padding:10px 0;border-right:1px solid rgba(255,255,255,.08)">
+            <div style="padding:8px 14px;font-size:11px;font-weight:600;color:var(--accent);background:rgba(34,211,238,.1);border-left:2px solid var(--accent)">📦 Containers</div>
+            <div style="padding:8px 14px;font-size:11px;color:rgba(255,255,255,.5)">🖼 Images</div>
+            <div style="padding:8px 14px;font-size:11px;color:rgba(255,255,255,.5)">🔧 Dev Envs</div>
+            <div style="padding:8px 14px;font-size:11px;color:rgba(255,255,255,.5)">📊 Volumes</div>
+          </div>
+          <div style="flex:1;padding:10px 14px">
+            <div style="font-size:10px;font-weight:600;color:rgba(255,255,255,.4);margin-bottom:8px">CONTAINERS EN COURS</div>
+            <div style="background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);border-radius:4px;padding:8px 10px;margin-bottom:6px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:11px;font-weight:600;color:var(--green)">● mon-app</span>
+                <span style="font-size:10px;color:rgba(255,255,255,.4)">port 3000</span>
+              </div>
+              <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:2px">node:18 · 64MB</div>
+            </div>
+            <div style="background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.25);border-radius:4px;padding:8px 10px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:11px;font-weight:600;color:var(--accent)">● nginx-proxy</span>
+                <span style="font-size:10px;color:rgba(255,255,255,.4)">port 80</span>
+              </div>
+              <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:2px">nginx · 12MB</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`,
+          notes: `Docker Desktop est l'application graphique que vous installez sur votre ordinateur. Elle vous donne une interface visuelle pour gérer tout ce que vous feriez normalement en ligne de commande. Dans l'onglet Containers, vous voyez tous vos containers avec leur statut — un point vert signifie qu'il tourne, un point gris qu'il est arrêté. Vous pouvez les démarrer, les arrêter, les supprimer en un clic. Vous pouvez aussi voir les logs en temps réel et même ouvrir un terminal directement dans le container depuis l'interface. L'onglet Images liste toutes vos images locales avec leur taille et leur date de création. Docker Desktop inclut aussi la gestion de Docker Compose, qui permet de décrire et lancer plusieurs containers ensemble avec un seul fichier — par exemple votre application Node.js + MongoDB + Nginx, tout ça en une seule commande. C'est vraiment pratique pour visualiser ce qui se passe, mais je vous recommande quand même de maîtriser les commandes terminal, car elles sont toujours plus précises et disponibles sur tous les serveurs.`,
+        },
+
+        // ─────────────────── SLIDE 14 : WORKFLOW COMPLET ───────────────────
+        {
+          title: "Le workflow complet",
+          subtitle:
+            "De ton code jusqu'au container en production — étape par étape",
+          html: `
+<div class="slide-full">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;gap:10px;align-items:stretch">
+      <!-- STEP 1 -->
+      <div class="card card-accent" style="flex:1;position:relative">
+        <div style="position:absolute;top:-1px;left:-1px;background:var(--accent);color:var(--bg);font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px 0 4px 0">ÉTAPE 1</div>
+        <div class="label label-accent" style="margin-top:12px">Tu codes ton app</div>
+        <div class="body-text" style="font-size:12px">Tu écris ton application Node.js (ou autre) + tu crées le <b>Dockerfile</b> à la racine.</div>
+        <div style="margin-top:8px;display:flex;gap:6px">
+          <div class="diagram-box db-gray" style="padding:6px 10px;font-size:10px">📝 app.js</div>
+          <div class="diagram-box db-blue" style="padding:6px 10px;font-size:10px">📄 Dockerfile</div>
+        </div>
+      </div>
+      <div class="arrow" style="font-size:20px">→</div>
+      <!-- STEP 2 -->
+      <div class="card" style="flex:1;position:relative">
+        <div style="position:absolute;top:-1px;left:-1px;background:var(--purple);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px 0 4px 0">ÉTAPE 2</div>
+        <div class="label" style="color:var(--purple);margin-top:12px">docker build</div>
+        <div class="body-text" style="font-size:12px">Docker lit le Dockerfile et <b>construit l'image</b> couche par couche.</div>
+        <div style="margin-top:8px">
+          <div class="code-inline" style="font-size:10px;display:block">docker build -t mon-app:v1 .</div>
+        </div>
+        <div style="margin-top:6px" class="diagram-box db-purple" style="font-size:10px;padding:6px">🖼 Image créée</div>
+      </div>
+      <div class="arrow" style="font-size:20px">→</div>
+      <!-- STEP 3 -->
+      <div class="card card-green" style="flex:1;position:relative">
+        <div style="position:absolute;top:-1px;left:-1px;background:var(--green);color:var(--bg);font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px 0 4px 0">ÉTAPE 3</div>
+        <div class="label label-green" style="margin-top:12px">docker run</div>
+        <div class="body-text" style="font-size:12px">L'image est <b>démarrée</b> — le container est actif et répond aux requêtes.</div>
+        <div style="margin-top:8px">
+          <div class="code-inline" style="font-size:10px;display:block">docker run -d -p 3000:3000 mon-app:v1</div>
+        </div>
+        <div style="margin-top:6px" class="diagram-box db-green" style="font-size:10px;padding:6px">📦 Container actif !</div>
+      </div>
+    </div>
+
+    <!-- DOCKER HUB ROW -->
+    <div class="card" style="padding:12px 16px">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <div class="label label-amber" style="flex-shrink:0;width:100px;margin-bottom:0">Docker Hub</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1">
+          <div class="diagram-box db-amber" style="padding:6px 14px;font-size:11px">🌐 Docker Hub</div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+            <div style="font-size:16px;color:var(--text3)">→</div>
+            <div style="font-size:9px;font-family:'JetBrains Mono';color:var(--amber)">docker pull</div>
+          </div>
+          <div class="diagram-box db-amber" style="padding:6px 14px;font-size:11px">🖼 Image node:18</div>
+          <div style="font-size:12px;color:var(--text3);flex:1;font-style:italic">← utilisée dans FROM du Dockerfile</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <span class="pill pill-blue" style="font-size:10px">ubuntu</span>
+          <span class="pill pill-green" style="font-size:10px">node:18</span>
+          <span class="pill pill-amber" style="font-size:10px">nginx</span>
+          <span class="pill pill-purple" style="font-size:10px">mongo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY ROW -->
+    <div class="card" style="padding:12px 16px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center">
+        <div class="diagram-box db-gray" style="padding:6px 12px;font-size:11px">📝 Ton code</div>
+        <span style="color:var(--text3)">+</span>
+        <div class="diagram-box db-blue" style="padding:6px 12px;font-size:11px">📄 Dockerfile</div>
+        <span style="color:var(--text3);font-size:18px">→</span>
+        <div style="font-size:10px;font-family:'JetBrains Mono';color:var(--accent)">docker build</div>
+        <span style="color:var(--text3);font-size:18px">→</span>
+        <div class="diagram-box db-blue" style="padding:6px 12px;font-size:11px">🖼 Image</div>
+        <span style="color:var(--text3);font-size:18px">→</span>
+        <div style="font-size:10px;font-family:'JetBrains Mono';color:var(--green)">docker run</div>
+        <span style="color:var(--text3);font-size:18px">→</span>
+        <div class="diagram-box db-green" style="padding:6px 12px;font-size:11px">📦 Container ✅</div>
+      </div>
+    </div>
+  </div>
+</div>`,
+          notes: `Voici le workflow complet de Docker, de A à Z. Étape 1 : vous écrivez votre application et vous créez le Dockerfile à la racine de votre projet. Le Dockerfile décrit comment construire l'environnement de votre application. Étape 2 : vous lancez docker build. Docker lit le Dockerfile, télécharge si nécessaire l'image de base depuis Docker Hub, et construit votre image couche par couche. À la fin, vous avez une image nommée sur votre machine. Étape 3 : vous lancez docker run. Docker prend votre image, en crée une instance active en mémoire, et votre application est accessible sur le port que vous avez configuré. En parallèle, Docker Hub joue le rôle de source d'images officielles — les images que vous utilisez dans FROM sont téléchargées automatiquement depuis Docker Hub. Ce workflow s'applique à tous les types de projets : Node.js, Python, PHP, avec ou sans Nginx, avec MongoDB, MySQL... Docker est universel.`,
+        },
+
+        // ─────────────────── SLIDE 15 : PORT MAPPING ───────────────────
+        {
+          title: "Le Port Mapping",
+          subtitle: "Comment rendre un container accessible depuis l'extérieur",
+          html: `
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-accent">Pourquoi le port mapping ?</div>
+      <div class="body-text">Un container est <b>isolé du monde</b>. Par défaut, même si ton app écoute sur le port 3000 à l'intérieur, personne ne peut y accéder depuis l'extérieur. Le port mapping crée une <b>porte d'entrée</b> entre ta machine et le container.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">La syntaxe</div>
+      <div class="code-block" style="font-size:15px;text-align:center;padding:14px">
+        <span class="code-kw">-p</span> <span class="code-val">PORT_LOCAL</span><span style="color:var(--text3)">:</span><span class="code-str">PORT_CONTAINER</span>
+      </div>
+      <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+        <div class="code-block" style="line-height:2">
+          <div><span class="code-kw">docker run -p</span> <span class="code-val">3000</span><span style="color:var(--text3)">:</span><span class="code-str">3000</span> <span style="color:var(--text)">mon-app</span></div>
+          <div style="font-size:11px;color:var(--text3)">localhost:3000 → container:3000</div>
+          <div style="margin-top:4px"><span class="code-kw">docker run -p</span> <span class="code-val">8080</span><span style="color:var(--text3)">:</span><span class="code-str">3000</span> <span style="color:var(--text)">mon-app</span></div>
+          <div style="font-size:11px;color:var(--text3)">localhost:8080 → container:3000</div>
+          <div style="margin-top:4px"><span class="code-kw">docker run -p</span> <span class="code-val">80</span><span style="color:var(--text3)">:</span><span class="code-str">80</span> <span style="color:var(--text)">nginx</span></div>
+          <div style="font-size:11px;color:var(--text3)">localhost:80 → container nginx:80</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:4px;border-left:2px solid var(--amber)">
+      <div class="body-text" style="font-size:12.5px"><b>Analogie :</b> Le port mapping c'est comme un <span class="highlight-amber">standard téléphonique</span>. Le numéro externe (ton PC) est redirigé vers le bon bureau (le container) à l'intérieur du bâtiment.</div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:16px">Visualisation du port mapping</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div class="diagram-box db-blue" style="width:220px">
+          🌍 Navigateur / Client
+          <div class="db-sub">http://localhost:8080</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+          <div class="arrow">↓</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent)">-p 8080:3000</div>
+        </div>
+        <div style="border:2px dashed rgba(52,211,153,.4);border-radius:10px;padding:14px 20px;background:rgba(52,211,153,.04);width:240px">
+          <div style="font-size:10px;font-weight:600;color:var(--green);margin-bottom:10px;text-align:center">📦 Container</div>
+          <div class="diagram-box db-green" style="width:100%">
+            App Node.js
+            <div class="db-sub">écoute sur port 3000</div>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:11.5px;color:var(--text2);margin-top:6px">Le port <span class="highlight">8080</span> de ta machine<br>redirige vers le port <span class="highlight-green">3000</span> du container</div>
+      </div>
+      <div style="margin-top:14px;padding:10px;background:rgba(248,113,113,.08);border-radius:6px;border-left:2px solid var(--red)">
+        <div style="font-size:12px;color:var(--text2)"><b style="color:var(--red)">Sans -p</b> — le container tourne mais personne ne peut y accéder depuis ton navigateur. Le port reste fermé.</div>
+      </div>
+    </div>
+  </div>
+</div>`,
+          notes: `Le port mapping est un concept fondamental dans Docker. Par défaut, un container est totalement isolé — même si votre application Node.js écoute sur le port 3000 à l'intérieur du container, votre navigateur sur votre machine ne peut pas y accéder. Il faut créer une passerelle entre les deux. C'est le rôle du flag -p lors de la commande docker run. La syntaxe est : tiret-p, suivi du port de votre machine hôte, deux-points, suivi du port à l'intérieur du container. Par exemple, -p 8080:3000 signifie que quand vous tapez localhost:8080 dans votre navigateur, Docker redirige automatiquement vers le port 3000 à l'intérieur du container. Vous pouvez mapper différents ports : -p 80:80 pour Nginx sur le port standard HTTP, -p 27017:27017 pour MongoDB, -p 5432:5432 pour PostgreSQL. Pensez-y comme un standard téléphonique : le numéro externe est redirigé vers le bon poste interne.`,
+        },
+
+        // ─────────────────── SLIDE 16 : VOLUMES ───────────────────
+        {
+          title: "Les Volumes Docker",
+          subtitle: "Persister les données même quand le container s'arrête",
+          html: `
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-red">
+      <div class="label" style="color:var(--red)">Le problème sans volumes</div>
+      <div class="body-text">Un container est <b>éphémère</b>. Quand il s'arrête ou est supprimé, <b>toutes ses données internes sont perdues</b>. Si ta base de données MongoDB tourne dans un container sans volume, toutes les données disparaissent au redémarrage. ❌</div>
+    </div>
+    <div class="card card-green" style="margin-top:4px">
+      <div class="label label-green">La solution : les volumes</div>
+      <div class="body-text">Un volume crée un <b>lien entre un dossier de ta machine</b> et un dossier à l'intérieur du container. Les données écrites dans ce dossier <b>restent sur ta machine</b>, même si le container est supprimé. ✅</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">Les deux types de volumes</div>
+      <div class="bullets">
+        <div class="bullet green"><b>Bind mount</b> — tu spécifies toi-même le dossier local</div>
+        <div class="bullet"><b>Named volume</b> — Docker gère l'emplacement automatiquement</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:12px">Syntaxe et exemples</div>
+      <div class="code-block" style="line-height:2">
+        <div style="color:var(--text3);font-size:11px">Bind mount (dossier local → container)</div>
+        <div><span class="code-kw">docker run</span> <span class="code-val">-v</span> <span class="code-str">./data:/app/data</span> <span style="color:var(--text)">mon-app</span></div>
+        <div style="margin-top:6px;color:var(--text3);font-size:11px">Named volume (géré par Docker)</div>
+        <div><span class="code-kw">docker run</span> <span class="code-val">-v</span> <span class="code-str">ma-db:/data/db</span> <span style="color:var(--text)">mongo</span></div>
+        <div style="margin-top:6px;color:var(--text3);font-size:11px">Voir les volumes existants</div>
+        <div><span class="code-kw">docker volume ls</span></div>
+        <div><span class="code-kw">docker volume rm</span> <span class="code-val">ma-db</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="label" style="margin-bottom:12px">Visualisation</div>
+      <div style="display:flex;gap:12px;align-items:center;justify-content:center">
+        <div style="text-align:center">
+          <div class="diagram-box db-blue" style="width:130px;margin-bottom:4px">
+            💻 Ta machine
+            <div class="db-sub">./data (dossier réel)</div>
+          </div>
+          <div style="font-size:10px;color:var(--green)">données persistantes ✅</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+          <div style="font-size:16px;color:var(--text3)">⇄</div>
+          <div style="font-size:9px;font-family:'JetBrains Mono';color:var(--accent)">-v ./data:/app/data</div>
+        </div>
+        <div style="text-align:center">
+          <div style="border:2px dashed rgba(52,211,153,.4);border-radius:8px;padding:8px 12px;background:rgba(52,211,153,.04)">
+            <div style="font-size:10px;font-weight:600;color:var(--green);margin-bottom:6px">📦 Container</div>
+            <div class="diagram-box db-green" style="font-size:10px;padding:6px">/app/data</div>
+          </div>
+          <div style="font-size:10px;color:var(--red);margin-top:4px">supprimé → données gardées ✅</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:8px;border-left:2px solid var(--amber)">
+      <div class="body-text" style="font-size:12.5px"><b>Analogie :</b> Le volume c'est une <span class="highlight-amber">clé USB partagée</span> entre ta machine et le container. Même si le container est supprimé, la clé USB reste sur ta machine avec toutes ses données.</div>
+    </div>
+  </div>
+</div>`,
+          notes: `Les volumes Docker résolvent un problème fondamental : la persistance des données. Par défaut, un container est éphémère. Toutes les données écrites à l'intérieur d'un container sont perdues quand il est arrêté ou supprimé. Imaginons que vous faites tourner une base de données MongoDB dans un container. Vous insérez des données. Vous arrêtez le container. Toutes les données ont disparu. C'est évidemment inacceptable en production. La solution c'est les volumes. Un volume crée un lien bidirectionnel entre un dossier sur votre machine et un dossier à l'intérieur du container. Les données sont réellement stockées sur votre machine, et le container y accède en lecture et écriture. Si le container est supprimé et recréé, il retrouve exactement les mêmes données. La syntaxe est -v suivi du chemin local, deux-points, suivi du chemin dans le container. Il y a deux types : les bind mounts où vous spécifiez vous-même le dossier local, et les named volumes où Docker gère l'emplacement automatiquement. L'analogie parfaite : c'est une clé USB partagée entre votre machine et le container.`,
+        },
+
+        // ─────────────────── SLIDE 17 : DOCKER COMPOSE ───────────────────
+        {
+          title: "Docker Compose",
+          subtitle: "Gérer plusieurs containers ensemble avec un seul fichier",
+          html: `
+<div class="slide-body">
+  <div class="slide-left">
+    <div class="card card-accent">
+      <div class="label label-accent">Le problème avant Docker Compose</div>
+      <div class="body-text">En production, une application est souvent composée de <b>plusieurs services</b> : une app Node.js, une base de données MongoDB, un Nginx… Lancer et configurer chaque container à la main avec des longues commandes, c'est fastidieux et risqué d'erreur.</div>
+    </div>
+    <div class="card card-green" style="margin-top:4px">
+      <div class="label label-green">La solution : docker-compose.yml</div>
+      <div class="body-text">Tu décris <b>tous tes containers</b> dans un fichier <code class="code-inline">docker-compose.yml</code>. Ensuite, une seule commande lance tout en même temps, avec le bon réseau et les bonnes configurations.</div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="label">Les commandes Compose</div>
+      <div class="code-block" style="line-height:2">
+        <div><span class="code-kw">docker compose up</span> <span class="code-comment">← lance tout</span></div>
+        <div><span class="code-kw">docker compose up -d</span> <span class="code-comment">← en arrière-plan</span></div>
+        <div><span class="code-kw">docker compose down</span> <span class="code-comment">← arrête tout</span></div>
+        <div><span class="code-kw">docker compose ps</span> <span class="code-comment">← voir le statut</span></div>
+        <div><span class="code-kw">docker compose logs</span> <span class="code-comment">← voir les logs</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-right">
+    <div class="card">
+      <div class="label" style="margin-bottom:10px">Exemple : app Node.js + MongoDB + Nginx</div>
+      <div class="code-block" style="line-height:1.75;font-size:11.5px">
+        <div style="color:var(--text3);font-size:10px">docker-compose.yml</div>
+        <div style="height:6px"></div>
+        <div><span class="code-kw">services:</span></div>
+        <div style="margin-left:16px"><span style="color:var(--amber)">app:</span></div>
+        <div style="margin-left:32px"><span class="code-kw">build:</span> <span class="code-str">.</span></div>
+        <div style="margin-left:32px"><span class="code-kw">ports:</span></div>
+        <div style="margin-left:48px"><span class="code-val">- "3000:3000"</span></div>
+        <div style="margin-left:32px"><span class="code-kw">volumes:</span></div>
+        <div style="margin-left:48px"><span class="code-val">- ./src:/app/src</span></div>
+        <div style="margin-left:32px"><span class="code-kw">depends_on:</span></div>
+        <div style="margin-left:48px"><span class="code-val">- mongo</span></div>
+        <div style="height:4px"></div>
+        <div style="margin-left:16px"><span style="color:var(--purple)">mongo:</span></div>
+        <div style="margin-left:32px"><span class="code-kw">image:</span> <span class="code-str">mongo:6</span></div>
+        <div style="margin-left:32px"><span class="code-kw">volumes:</span></div>
+        <div style="margin-left:48px"><span class="code-val">- mongo-data:/data/db</span></div>
+        <div style="height:4px"></div>
+        <div style="margin-left:16px"><span style="color:var(--green)">nginx:</span></div>
+        <div style="margin-left:32px"><span class="code-kw">image:</span> <span class="code-str">nginx</span></div>
+        <div style="margin-left:32px"><span class="code-kw">ports:</span></div>
+        <div style="margin-left:48px"><span class="code-val">- "80:80"</span></div>
+        <div style="height:4px"></div>
+        <div><span class="code-kw">volumes:</span></div>
+        <div style="margin-left:16px"><span class="code-val">mongo-data:</span></div>
+      </div>
+    </div>
+    <div class="card-sm" style="margin-top:8px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="code-inline" style="font-size:11px;flex-shrink:0">docker compose up -d</div>
+        <div style="font-size:18px;color:var(--text3)">→</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="pill pill-amber">app Node.js ●</span>
+          <span class="pill pill-purple">MongoDB ●</span>
+          <span class="pill pill-green">Nginx ●</span>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text3);margin-top:6px">3 containers lancés en 1 seule commande, avec réseau partagé automatique ✅</div>
+    </div>
+  </div>
+</div>`,
+          notes: `Docker Compose est l'outil qui rend Docker vraiment pratique en conditions réelles. En production, une application web complète se compose de plusieurs services : votre application Node.js, une base de données MongoDB, un serveur Nginx. Sans Compose, vous devrez taper trois longues commandes docker run séparées, avec les bons flags, ports, volumes, et variables d'environnement à chaque fois. C'est fastidieux et source d'erreurs. Docker Compose vous permet de décrire tous vos services dans un seul fichier YAML appelé docker-compose.yml. Dans ce fichier, vous définissez chaque "service" avec son image, ses ports, ses volumes, ses variables d'environnement, et ses dépendances. Par exemple, vous pouvez dire que votre app Node.js "depends_on" MongoDB, ce qui assure que MongoDB démarre en premier. Ensuite, une seule commande "docker compose up" lance tout en même temps, crée automatiquement un réseau partagé entre tous les containers, et configure tout selon votre fichier. Pour arrêter tout, "docker compose down". C'est l'approche standard dans tous les projets professionnels./ L'analogie du restaurant 🍕
+Imagine que ton application c'est un restaurant. Pour qu'il fonctionne, tu as besoin de plusieurs personnes :
+
+👨‍🍳 Un cuisinier → ton serveur Node.js
+🗄️ Un stockage de données → ta base MongoDB
+🚪 Un serveur en salle qui accueille les clients → Nginx
+
+Sans Docker Compose, tu devrais lancer chacun manuellement :
+bashdocker run mongodb...
+docker run nginx...
+docker run node...
+Et les faire communiquer entre eux, c'est galère.
+
+Docker Compose, c'est le "chef de restaurant" 🎩
+Tu écris UN seul fichier docker-compose.yml qui dit :
+
+"Lance le cuisinier, le stockage, et le serveur en salle, et fais-les travailler ensemble."
+
+yamlservices:
+  node:        # ton app
+    image: node
+    ports:
+      - "3000:3000"
+
+  mongo:       # ta base de données
+    image: mongo
+
+  nginx:       # ton reverse proxy
+    image: nginx
+    ports:
+      - "80:80"
+Et tu lances tout avec une seule commande :
+bashdocker compose up
+
+Ce que Docker Compose gère pour toi automatiquement :
+Sans ComposeAvec ComposeLancer chaque container à la maindocker compose up et c'est bonRelier les containers entre eux manuellementIls se voient automatiquementTout relancer si ça crashIl peut redémarrer automatiquementArrêter 3 containers séparémentdocker compose down arrête tout
+
+En une phrase :
+
+Docker Compose = un chef d'orchestre qui lance et relie tous tes containers en une seule commande.`,
+        },
+
+        // ─────────────────── SLIDE 18 : RÉCAPITULATIF ───────────────────
+        {
+          title: "Récapitulatif — Tous les concepts clés",
+          subtitle: "Tout ce qu'il faut retenir de Docker",
+          html: `
+<div class="slide-full scroll-area">
+  <div class="grid-2" style="gap:10px">
+    <div class="recap-item" style="border-color:var(--green)">
+      <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:4px">🐧 Ubuntu</div>
+      <div style="font-size:12.5px;color:var(--text2)">Distribution Linux utilisée sur les serveurs. Docker l'utilise comme <b>mini OS de base</b> (~30Mo). Pas d'interface graphique, uniquement des commandes.</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--amber)">
+      <div style="font-size:12px;font-weight:600;color:var(--amber);margin-bottom:4px">⚡ Nginx</div>
+      <div style="font-size:12.5px;color:var(--text2)"><b>Serveur web</b> qui reçoit les requêtes HTTP des visiteurs et les envoie à ton application. Le réceptionniste de ton site web.</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--accent)">
+      <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:4px">🖼 Image Docker</div>
+      <div style="font-size:12.5px;color:var(--text2)"><b>Modèle figé et immuable</b>. Contient OS + runtime + dépendances + code. Ne s'exécute pas. Créée avec <span class="code-inline" style="font-size:10px">docker build</span>.</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--green)">
+      <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:4px">📦 Container Docker</div>
+      <div style="font-size:12.5px;color:var(--text2)"><b>Instance vivante</b> d'une image. S'exécute en mémoire, répond aux requêtes. Isolé, éphémère. Créé avec <span class="code-inline" style="font-size:10px">docker run</span>.</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--purple)">
+      <div style="font-size:12px;font-weight:600;color:var(--purple);margin-bottom:4px">📄 Dockerfile</div>
+      <div style="font-size:12.5px;color:var(--text2)">Fichier texte à la racine du projet. Contient les <b>instructions pour construire l'image</b> : FROM, WORKDIR, COPY, RUN, EXPOSE, CMD.</div>
+    </div>
+    <div class="recap-item" style="border-color:var(--amber)">
+      <div style="font-size:12px;font-weight:600;color:var(--amber);margin-bottom:4px">🌐 Docker Hub</div>
+      <div style="font-size:12.5px;color:var(--text2)"><b>Registre public d'images</b> officielles : ubuntu, node, nginx, mongo, python… Téléchargées avec <span class="code-inline" style="font-size:10px">docker pull</span>.</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="label" style="margin-bottom:10px">Les 5 commandes fondamentales</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div class="code-inline">docker pull</div>
+        <div style="font-size:10px;color:var(--text3)">télécharger</div>
+      </div>
+      <div style="display:flex;align-items:center;color:var(--text3)">→</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div class="code-inline">docker build</div>
+        <div style="font-size:10px;color:var(--text3)">construire</div>
+      </div>
+      <div style="display:flex;align-items:center;color:var(--text3)">→</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div class="code-inline">docker run</div>
+        <div style="font-size:10px;color:var(--text3)">démarrer</div>
+      </div>
+      <div style="display:flex;align-items:center;color:var(--text3)">→</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div class="code-inline">docker ps</div>
+        <div style="font-size:10px;color:var(--text3)">surveiller</div>
+      </div>
+      <div style="display:flex;align-items:center;color:var(--text3)">→</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div class="code-inline">docker stop</div>
+        <div style="font-size:10px;color:var(--text3)">arrêter</div>
+      </div>
+    </div>
+  </div>
+</div>`,
+          notes: `Pour conclure, résumons tous les concepts clés de Docker. Ubuntu est la distribution Linux utilisée comme mini-système d'exploitation de base dans les images Docker. Nginx est le serveur web qui reçoit les requêtes HTTP et les dirige vers votre application — c'est le réceptionniste de votre site. Une image Docker est un modèle figé et immuable qui contient tout l'environnement de votre application. Elle ne s'exécute pas, elle se crée avec docker build. Un container Docker est une instance vivante d'une image, qui s'exécute en mémoire. Il se crée avec docker run. Le Dockerfile est le fichier de recette que vous écrivez pour décrire comment construire votre image. Docker Hub est la bibliothèque publique d'images officielles prêtes à l'emploi. Et les cinq commandes fondamentales : pull pour télécharger, build pour construire, run pour démarrer, ps pour surveiller, et stop pour arrêter. Voilà pour cette présentation complète de Docker. J'espère que tous ces concepts sont maintenant clairs pour vous !`,
+        },
+      ]; // end slides array
+
+      let cur = 0;
+      let notesOpen = false;
+
+      function render() {
+        const wrap = document.getElementById("slide-wrap");
+        // Update slides
+        const existingSlidesEls = wrap.querySelectorAll(".slide");
+        existingSlidesEls.forEach((el, i) => {
+          el.classList.toggle("active", i === cur);
+        });
+        // Update counter
+        document.getElementById("cur-num").textContent = cur + 1;
+        document.getElementById("total-num").textContent = slides.length;
+        // Update progress bar
+        document.getElementById("progress-bar").style.width =
+          ((cur + 1) / slides.length) * 100 + "%";
+        // Update dots
+        const dotsEl = document.getElementById("dots");
+        dotsEl.innerHTML = slides
+          .map(
+            (_, i) =>
+              `<div class="dot ${i === cur ? "active" : i < cur ? "done" : ""}" onclick="jump(${i})"></div>`,
+          )
+          .join("");
+        // Update notes
+        const s = slides[cur];
+        document.getElementById("notes-text").textContent = s.notes;
+        // Update nav
+        document.getElementById("btn-prev").disabled = cur === 0;
+        const nb = document.getElementById("btn-next");
+        if (cur === slides.length - 1) {
+          nb.textContent = "↩ Tout revoir";
+        } else {
+          nb.textContent = "Suivant →";
+        }
+      }
+
+      function buildSlides() {
+        const wrap = document.getElementById("slide-wrap");
+        slides.forEach((s, i) => {
+          const div = document.createElement("div");
+          div.className = "slide" + (i === 0 ? " active" : "");
+          div.id = "slide-" + i;
+          if (s.title) {
+            div.innerHTML = `
+        <div class="slide-title">${s.title}</div>
+        <div class="slide-subtitle">${s.subtitle || ""}</div>
+        ${s.html}
+      `;
+          } else {
+            div.innerHTML = s.html;
+          }
+          wrap.appendChild(div);
+        });
+      }
+
+      function go(dir) {
+        if (dir === 1 && cur === slides.length - 1) {
+          cur = 0;
+        } else {
+          cur = Math.max(0, Math.min(slides.length - 1, cur + dir));
+        }
+        render();
+      }
+
+      function jump(i) {
+        cur = i;
+        render();
+      }
+
+      function toggleNotes() {
+        notesOpen = !notesOpen;
+        document
+          .getElementById("notes-panel")
+          .classList.toggle("open", notesOpen);
+        document
+          .getElementById("notes-toggle")
+          .classList.toggle("active", notesOpen);
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          e.preventDefault();
+          go(1);
+        }
+        if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          e.preventDefault();
+          go(-1);
+        }
+        if (e.key === "n" || e.key === "N") toggleNotes();
+      });
+
+      buildSlides();
+      render();
+    </script>
+  </body>
+</html>
